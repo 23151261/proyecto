@@ -18,12 +18,11 @@ fun SplashScreen(navController: NavController) {
 
     LaunchedEffect(Unit) {
         delay(DURACION_SPLASH_MS)
-        val destino = if (FirebaseAuth.getInstance().currentUser != null) {
-            Rutas.INICIO
-        } else {
-            Rutas.BIENVENIDA
-        }
-        navController.navigate(destino) {
+
+        // Cada vez que se abre la app, se cierra la sesión anterior
+        FirebaseAuth.getInstance().signOut()
+
+        navController.navigate(Rutas.LOGIN) {
             popUpTo(Rutas.SPLASH) { inclusive = true }
         }
     }
