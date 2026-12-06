@@ -49,6 +49,12 @@ dependencies {
 
     // Navegación entre pantallas
     implementation("androidx.navigation:navigation-compose:2.9.0")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended")
+
+    // Google Maps para Jetpack Compose
+    implementation("com.google.maps.android:maps-compose:4.4.1")
+    implementation("com.google.android.gms:play-services-maps:19.1.0")
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.2.0"))
