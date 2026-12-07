@@ -47,14 +47,15 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
-    // Navegación entre pantallas
+    // Navegación entre pantallas y ViewModel
     implementation("androidx.navigation:navigation-compose:2.9.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Google Maps para Jetpack Compose
-    implementation("com.google.maps.android:maps-compose:4.4.1")
-    implementation("com.google.android.gms:play-services-maps:19.1.0")
+    // Mapas (OpenStreetMap - sin requerir API Key de Google Maps) y Ubicación GPS
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.2.0"))

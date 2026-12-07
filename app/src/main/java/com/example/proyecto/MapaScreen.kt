@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,30 +20,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -53,74 +41,67 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MapType
-import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.MarkerState
-import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
-
-private val VerdeOscuro = Color(0xFF0B3D2E)
-private val FondoGris = Color(0xFFF8F9FA)
-
-data class ReporteMapaReal(
-    val id: String,
-    val titulo: String,
-    val ubicacion: String,
-    val coordenadas: LatLng,
-    val estado: String,
-    val estadoColorTexto: Color,
-    val estadoFondo: Color,
-    val icono: ImageVector,
-    val hueMarker: Float
-)
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
 @Composable
-fun MapaScreen(navController: NavController) {
+fun MapaScreen(
+    navController: NavController,
+    appViewModel: AppViewModel
+) {
     val context = LocalContext.current
-    val db = FirebaseFirestore.getInstance()
+    val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
-    var selectedTab by remember { mutableIntStateOf(1) }
-    var busqueda by remember { mutableStateOf("") }
-    var esSatelital by remember { mutableStateOf(false) }
 
-    // Posición inicial de la cámara en Aguascalientes, México
-    val aguascalientes = LatLng(21.8853, -102.2916)
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(aguascalientes, 14f)
-    }
+    val perfil by appViewModel.perfil.collectAsState()
+    val reportes by appViewModel.reportes.collectAsState()
 
-    // Manejo de Permisos de Ubicación
+    var busqueda by rememberSaveable { mutableStateOf("") }
+    var esSatelital by rememberSaveable { mutableStateOf(false) }
+    var reporteSeleccionadoId by rememberSaveable { mutableStateOf<String?>(null) }
+    var mostrarDetalleDialog by remember { mutableStateOf(false) }
+    var centradoInicialHecho by rememberSaveable { mutableStateOf(false) }
+
+    val iniciales = perfil.nombre.trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+
+    val aguascalientes = AGUASCALIENTES_CENTRO
+    val mapView = rememberOsmMapViewWithLifecycle(initialCenter = aguascalientes, initialZoom = 13.5)
+
     var permisoUbicacionConcedido by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
                 context, Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
         )
     }
 
@@ -128,8 +109,17 @@ fun MapaScreen(navController: NavController) {
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permisos ->
         val ok = permisos[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                permisos[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            permisos[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         permisoUbicacionConcedido = ok
+        if (ok) {
+            obtenerUbicacionActual(context) { punto ->
+                if (punto != null && estaEnAguascalientes(punto)) {
+                    mapView.controller.animateTo(punto, 15.5, 600L)
+                } else {
+                    mapView.controller.animateTo(aguascalientes, 13.5, 600L)
+                }
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -140,222 +130,117 @@ fun MapaScreen(navController: NavController) {
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 )
             )
+        } else if (!centradoInicialHecho) {
+            centradoInicialHecho = true
+            obtenerUbicacionActual(context) { punto ->
+                if (punto != null && estaEnAguascalientes(punto)) {
+                    mapView.controller.animateTo(punto, 15.0, 500L)
+                } else {
+                    mapView.controller.animateTo(aguascalientes, 13.5, 500L)
+                }
+            }
         }
     }
 
-    // Lista de reportes reales traídos desde Firebase Firestore
-    val reportesEnMapa = remember { mutableStateListOf<ReporteMapaReal>() }
-    var reporteSeleccionado by remember { mutableStateOf<ReporteMapaReal?>(null) }
+    // Capa de ubicación actual (punto azul de GPS) cuando se concede permiso
+    val myLocationOverlay = remember(mapView) {
+        MyLocationNewOverlay(GpsMyLocationProvider(context), mapView)
+    }
 
-    DisposableEffect(Unit) {
-        val listener = db.collection("reportes")
-            .addSnapshotListener { snapshot, _ ->
-                if (snapshot != null) {
-                    reportesEnMapa.clear()
-                    for (doc in snapshot.documents) {
-                        val lat = doc.getDouble("latitud") ?: 21.8782
-                        val lng = doc.getDouble("longitud") ?: -102.2609
-                        val cat = doc.getString("categoria") ?: ""
-                        val estado = doc.getString("estado") ?: "PENDIENTE"
+    DisposableEffect(permisoUbicacionConcedido, mapView) {
+        if (permisoUbicacionConcedido) {
+            myLocationOverlay.enableMyLocation()
+            if (!mapView.overlays.contains(myLocationOverlay)) {
+                mapView.overlays.add(myLocationOverlay)
+            }
+        } else {
+            myLocationOverlay.disableMyLocation()
+            mapView.overlays.remove(myLocationOverlay)
+        }
+        mapView.invalidate()
+        onDispose {
+            myLocationOverlay.disableMyLocation()
+        }
+    }
 
-                        val (icono, hue) = when (cat.lowercase()) {
-                            "agua" -> Pair(Icons.Default.WaterDrop, BitmapDescriptorFactory.HUE_AZURE)
-                            "residuos" -> Pair(Icons.Default.Delete, BitmapDescriptorFactory.HUE_ORANGE)
-                            "deforestacion" -> Pair(Icons.Default.Campaign, BitmapDescriptorFactory.HUE_GREEN)
-                            else -> Pair(Icons.Default.Warning, BitmapDescriptorFactory.HUE_RED)
-                        }
+    // Cambiar entre calle y satélite
+    LaunchedEffect(esSatelital) {
+        mapView.setTileSource(if (esSatelital) SatelliteTileSource else ArcGISStreetTileSource)
+        mapView.invalidate()
+    }
 
-                        val (estadoFondo, estadoColorTexto) = when (estado.uppercase()) {
-                            "EN CURSO" -> Pair(Color(0xFFEBF3FE), Color(0xFF1D61E7))
-                            "RESUELTO" -> Pair(Color(0xFFE8F5E9), Color(0xFF2E7D32))
-                            else -> Pair(Color(0xFFFDF3E7), Color(0xFFB86E00))
-                        }
+    val reportesFiltrados = remember(reportes, busqueda) {
+        val q = busqueda.trim().lowercase()
+        if (q.isBlank()) {
+            reportes
+        } else {
+            reportes.filter {
+                it.titulo.lowercase().contains(q) ||
+                    it.ubicacionTexto.lowercase().contains(q) ||
+                    it.categoria.lowercase().contains(q)
+            }
+        }
+    }
 
-                        val rep = ReporteMapaReal(
-                            id = doc.id,
-                            titulo = doc.getString("titulo") ?: "Reporte Ambiental",
-                            ubicacion = doc.getString("ubicacionTexto") ?: "Aguascalientes",
-                            coordenadas = LatLng(lat, lng),
-                            estado = estado.uppercase(),
-                            estadoColorTexto = estadoColorTexto,
-                            estadoFondo = estadoFondo,
-                            icono = icono,
-                            hueMarker = hue
-                        )
-                        reportesEnMapa.add(rep)
-                    }
-                    if (reporteSeleccionado == null && reportesEnMapa.isNotEmpty()) {
-                        reporteSeleccionado = reportesEnMapa.first()
-                    }
+    val reporteSeleccionado = remember(reportesFiltrados, reporteSeleccionadoId) {
+        reportesFiltrados.firstOrNull { it.id == reporteSeleccionadoId }
+            ?: reportesFiltrados.firstOrNull()
+    }
+
+    // Sincronizar marcadores reales en el MapView
+    LaunchedEffect(reportesFiltrados, permisoUbicacionConcedido) {
+        mapView.overlays.removeAll { it is Marker }
+        reportesFiltrados.forEach { rep ->
+            val colorPin = when (rep.categoria.lowercase()) {
+                "agua" -> 0xFF0284C7.toInt()
+                "residuos" -> 0xFFD97706.toInt()
+                "deforestacion" -> 0xFF15803D.toInt()
+                else -> 0xFFDC2626.toInt()
+            }
+            val marker = Marker(mapView).apply {
+                position = GeoPoint(rep.latitud, rep.longitud)
+                title = rep.titulo
+                snippet = rep.ubicacionTexto
+                icon = crearPinDrawable(context, colorPin)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                setOnMarkerClickListener { _, _ ->
+                    reporteSeleccionadoId = rep.id
+                    mapView.controller.animateTo(GeoPoint(rep.latitud, rep.longitud))
+                    true
                 }
             }
-
-        onDispose {
-            listener.remove()
+            mapView.overlays.add(marker)
         }
+        mapView.invalidate()
     }
 
     Scaffold(
-        containerColor = FondoGris,
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color.White,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = {
-                        selectedTab = 0
-                        navController.navigate(Rutas.INICIO) {
-                            popUpTo(Rutas.INICIO) { inclusive = true }
-                        }
-                    },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-                    label = { Text("Inicio", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.Map, contentDescription = "Mapa") },
-                    label = { Text("Mapa", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Description, contentDescription = "Reportes") },
-                    label = { Text("Reportes", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                    label = { Text("Perfil", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-            }
-        }
+        containerColor = EcoFondoGris,
+        bottomBar = { EcoBottomNavBar(navController = navController, selectedIndex = 1) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // 1. Barra Superior
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(modifier = Modifier.width(48.dp))
+            EcoTopBar(
+                titulo = "Mapa Local",
+                inicialesUsuario = iniciales,
+                reportesCount = reportes.size,
+                onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
+            )
 
-                Text(
-                    text = "Mapa Local",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1F2937)
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box {
-                        IconButton(onClick = { /* Notificaciones */ }) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notificaciones",
-                                tint = Color(0xFF374151)
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(Color.Red, CircleShape)
-                                .align(Alignment.TopEnd)
-                                .padding(top = 4.dp, end = 4.dp)
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = CircleShape,
-                        color = Color(0xFFE5E7EB),
-                        border = BorderStroke(1.dp, Color.White)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Perfil",
-                                tint = Color(0xFF6B7280)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 2. Mapa Real de Google Maps con Datos de Firestore
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
             ) {
-                GoogleMap(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPositionState = cameraPositionState,
-                    properties = MapProperties(
-                        mapType = if (esSatelital) MapType.SATELLITE else MapType.NORMAL,
-                        isMyLocationEnabled = permisoUbicacionConcedido
-                    ),
-                    uiSettings = MapUiSettings(
-                        zoomControlsEnabled = false,
-                        myLocationButtonEnabled = false,
-                        compassEnabled = true
-                    )
-                ) {
-                    reportesEnMapa.forEach { rep ->
-                        Marker(
-                            state = MarkerState(position = rep.coordenadas),
-                            title = rep.titulo,
-                            snippet = rep.ubicacion,
-                            icon = BitmapDescriptorFactory.defaultMarker(rep.hueMarker),
-                            onClick = {
-                                reporteSeleccionado = rep
-                                false
-                            }
-                        )
-                    }
-                }
+                AndroidView(
+                    factory = { mapView },
+                    modifier = Modifier.fillMaxSize()
+                )
 
-                // Buscador flotante
+                // Buscador flotante (filtra reportes o busca dirección)
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
@@ -368,6 +253,34 @@ fun MapaScreen(navController: NavController) {
                         )
                     },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            keyboardController?.hide()
+                            val primero = reportesFiltrados.firstOrNull()
+                            if (primero != null) {
+                                reporteSeleccionadoId = primero.id
+                                mapView.controller.animateTo(
+                                    GeoPoint(primero.latitud, primero.longitud),
+                                    15.5,
+                                    600L
+                                )
+                            } else if (busqueda.isNotBlank()) {
+                                scope.launch {
+                                    val encontrado = buscarCoordenadasPorTexto(context, busqueda)
+                                    if (encontrado != null) {
+                                        mapView.controller.animateTo(encontrado.first, 15.0, 600L)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            "No se encontraron coincidencias",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            }
+                        }
+                    ),
                     modifier = Modifier
                         .fillMaxWidth(0.78f)
                         .align(Alignment.TopStart)
@@ -376,7 +289,7 @@ fun MapaScreen(navController: NavController) {
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = Color.White,
                         unfocusedContainerColor = Color.White,
-                        focusedBorderColor = Color.Transparent,
+                        focusedBorderColor = EcoVerdeOscuro,
                         unfocusedBorderColor = Color.Transparent
                     )
                 )
@@ -398,16 +311,27 @@ fun MapaScreen(navController: NavController) {
                                     )
                                 )
                             } else {
-                                scope.launch {
-                                    cameraPositionState.animate(
-                                        CameraUpdateFactory.newLatLngZoom(aguascalientes, 15f)
-                                    )
+                                obtenerUbicacionActual(context) { punto ->
+                                    if (punto != null && estaEnAguascalientes(punto)) {
+                                        mapView.controller.animateTo(punto, 16.0, 600L)
+                                        Toast.makeText(
+                                            context,
+                                            "Centrado en tu ubicación",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    } else {
+                                        mapView.controller.animateTo(aguascalientes, 13.5, 600L)
+                                        Toast.makeText(
+                                            context,
+                                            "Centrado en Aguascalientes, México",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 }
-                                Toast.makeText(context, "Ubicación centrada", Toast.LENGTH_SHORT).show()
                             }
                         },
                         containerColor = Color.White,
-                        contentColor = VerdeOscuro,
+                        contentColor = EcoVerdeOscuro,
                         shape = RoundedCornerShape(14.dp),
                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
                         modifier = Modifier.size(44.dp)
@@ -421,8 +345,8 @@ fun MapaScreen(navController: NavController) {
 
                     FloatingActionButton(
                         onClick = { esSatelital = !esSatelital },
-                        containerColor = Color.White,
-                        contentColor = if (esSatelital) VerdeOscuro else Color.DarkGray,
+                        containerColor = if (esSatelital) EcoVerdeOscuro else Color.White,
+                        contentColor = if (esSatelital) Color.White else Color.DarkGray,
                         shape = RoundedCornerShape(14.dp),
                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
                         modifier = Modifier.size(44.dp)
@@ -436,8 +360,11 @@ fun MapaScreen(navController: NavController) {
                 }
             }
 
-            // 3. Tarjeta Inferior con Detalle del Reporte Seleccionado
+            // Tarjeta inferior con detalle del reporte seleccionado
             reporteSeleccionado?.let { rep ->
+                val (icono, colorIcono, fondoIcono) = obtenerEstiloCategoria(rep.categoria)
+                val (estadoFondo, estadoColorTexto) = obtenerEstiloEstado(rep.estado)
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
@@ -471,13 +398,13 @@ fun MapaScreen(navController: NavController) {
                                 Box(
                                     modifier = Modifier
                                         .size(44.dp)
-                                        .background(Color(0xFFECFDF5), CircleShape),
+                                        .background(fondoIcono, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = rep.icono,
+                                        imageVector = icono,
                                         contentDescription = null,
-                                        tint = VerdeOscuro,
+                                        tint = colorIcono,
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -500,9 +427,10 @@ fun MapaScreen(navController: NavController) {
                                         )
                                         Spacer(modifier = Modifier.width(2.dp))
                                         Text(
-                                            text = rep.ubicacion,
+                                            text = rep.ubicacionTexto,
                                             fontSize = 12.sp,
-                                            color = Color.Gray
+                                            color = Color.Gray,
+                                            maxLines = 1
                                         )
                                     }
                                 }
@@ -510,13 +438,13 @@ fun MapaScreen(navController: NavController) {
 
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = rep.estadoFondo
+                                color = estadoFondo
                             ) {
                                 Text(
-                                    text = rep.estado,
+                                    text = rep.estado.uppercase(),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = rep.estadoColorTexto,
+                                    color = estadoColorTexto,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -525,13 +453,7 @@ fun MapaScreen(navController: NavController) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    Toast.makeText(
-                                        context,
-                                        "Viendo detalle de: ${rep.titulo}",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                },
+                                .clickable { mostrarDetalleDialog = true },
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -539,12 +461,12 @@ fun MapaScreen(navController: NavController) {
                                 text = "VER DETALLE DEL REPORTE",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = VerdeOscuro
+                                color = EcoVerdeOscuro
                             )
                             Icon(
                                 imageVector = Icons.Default.ChevronRight,
                                 contentDescription = null,
-                                tint = VerdeOscuro,
+                                tint = EcoVerdeOscuro,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -552,5 +474,12 @@ fun MapaScreen(navController: NavController) {
                 }
             }
         }
+    }
+
+    if (mostrarDetalleDialog && reporteSeleccionado != null) {
+        ReporteDetalleDialog(
+            reporte = reporteSeleccionado,
+            onDismiss = { mostrarDetalleDialog = false }
+        )
     }
 }

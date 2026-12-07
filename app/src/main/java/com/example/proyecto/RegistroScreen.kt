@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 
 private val VerdeOscuro = Color(0xFF0B3D2E)
@@ -195,13 +196,22 @@ fun RegistroScreen(navController: NavController) {
                         auth.createUserWithEmailAndPassword(correo.trim(), contrasena)
                             .addOnCompleteListener { tarea ->
                                 if (tarea.isSuccessful) {
-                                    val uid = auth.currentUser?.uid ?: ""
+                                    val user = auth.currentUser
+                                    val uid = user?.uid ?: ""
+                                    val profileUpdate = UserProfileChangeRequest.Builder()
+                                        .setDisplayName(nombre.trim())
+                                        .build()
+                                    user?.updateProfile(profileUpdate)
+
                                     val datos = hashMapOf(
                                         "nombre" to nombre.trim(),
                                         "correo" to correo.trim(),
                                         "telefono" to telefono.trim(),
                                         "barrio" to barrio.trim(),
-                                        "rol" to if (esCiudadano) "ciudadano" else "autoridad"
+                                        "rol" to if (esCiudadano) "ciudadano" else "autoridad",
+                                        "ecoPuntos" to 0L,
+                                        "nivel" to "Nivel 1: Voluntario",
+                                        "fechaRegistro" to System.currentTimeMillis()
                                     )
                                     db.collection("users").document(uid).set(datos)
                                         .addOnCompleteListener {

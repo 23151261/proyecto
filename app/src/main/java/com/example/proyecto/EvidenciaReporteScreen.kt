@@ -1,6 +1,13 @@
 package com.example.proyecto
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,16 +32,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NearMe
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PriorityHigh
 import androidx.compose.material3.Button
@@ -40,10 +43,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -51,167 +50,123 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-
-private val VerdeOscuro = Color(0xFF0B3D2E)
-private val VerdeBotonContinuar = Color(0xFF5B8C7E)
-private val FondoGris = Color(0xFFF8F9FA)
 
 @Composable
 fun EvidenciaReporteScreen(
     navController: NavController,
-    categoriaNombre: String = "Residuos Sólidos / Basural"
+    appViewModel: AppViewModel
 ) {
-    var descripcion by remember { mutableStateOf("") }
-    var selectedTab by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val perfil by appViewModel.perfil.collectAsState()
+    val reportes by appViewModel.reportes.collectAsState()
+    val borrador by appViewModel.borrador.collectAsState()
 
-    // Simulación de fotos adjuntas (inicia con 1 foto como en el diseño)
-    val fotosAdjuntas = remember { mutableStateListOf("foto_1") }
+    var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Scaffold(
-        containerColor = FondoGris,
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color.White,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = {
-                        selectedTab = 0
-                        navController.navigate(Rutas.INICIO) {
-                            popUpTo(Rutas.INICIO) { inclusive = true }
-                        }
-                    },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-                    label = { Text("Inicio", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = {
-                        selectedTab = 1
-                        navController.navigate(Rutas.MAPA_LOCAL)
-                    },
-                    icon = { Icon(Icons.Default.Map, contentDescription = "Mapa") },
-                    label = { Text("Mapa", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Description, contentDescription = "Reportes") },
-                    label = { Text("Reportes", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                    label = { Text("Perfil", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
+    val iniciales = perfil.nombre.trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val path = pendingCameraPath
+        if (success && !path.isNullOrBlank()) {
+            appViewModel.agregarFotoPath(path)
+        } else if (!success) {
+            Toast.makeText(context, "Captura cancelada", Toast.LENGTH_SHORT).show()
+        }
+        pendingCameraPath = null
+    }
+
+    val launchCamera = {
+        if (borrador.fotosPaths.size >= 5) {
+            Toast.makeText(context, "Máximo 5 fotos por reporte", Toast.LENGTH_SHORT).show()
+        } else {
+            val (uri, path) = crearUriFotoCamara(context)
+            pendingCameraPath = path
+            takePictureLauncher.launch(uri)
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchCamera()
+        } else {
+            Toast.makeText(
+                context,
+                "Se requiere permiso de cámara para tomar fotos",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(5)
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            var agregadas = 0
+            for (uri in uris) {
+                if (borrador.fotosPaths.size + agregadas >= 5) break
+                val localPath = copiarUriAArchivoLocal(context, uri)
+                if (localPath != null) {
+                    appViewModel.agregarFotoPath(localPath)
+                    agregadas++
+                }
+            }
+            if (agregadas == 0) {
+                Toast.makeText(context, "No se pudo cargar la imagen seleccionada", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    val categoriaMostrada = borrador.categoriaTitulo.ifBlank {
+        obtenerNombreCategoria(borrador.categoriaId ?: "residuos")
+    }
+
+    val puedeContinuar = borrador.descripcion.trim().isNotBlank() ||
+        borrador.titulo.trim().isNotBlank() ||
+        borrador.fotosPaths.isNotEmpty()
+
+    Scaffold(
+        containerColor = EcoFondoGris,
+        bottomBar = { EcoBottomNavBar(navController = navController, selectedIndex = 2) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // 1. Encabezado Superior
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(modifier = Modifier.width(48.dp))
+            EcoTopBar(
+                titulo = "Evidencia del Reporte",
+                inicialesUsuario = iniciales,
+                reportesCount = reportes.size,
+                onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
+            )
 
-                Text(
-                    text = "Evidencia del Reporte",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1F2937)
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box {
-                        IconButton(onClick = { /* Notificaciones */ }) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notificaciones",
-                                tint = Color(0xFF374151)
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(Color.Red, CircleShape)
-                                .align(Alignment.TopEnd)
-                                .padding(top = 4.dp, end = 4.dp)
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = CircleShape,
-                        color = Color(0xFFE5E7EB),
-                        border = BorderStroke(1.dp, Color.White)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Perfil",
-                                tint = Color(0xFF6B7280)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 2. Stepper de Pasos (1. CATEGORÍA, 2. EVIDENCIA, 3. UBICACIÓN)
+            // Stepper de Pasos (1. CATEGORÍA, 2. EVIDENCIA, 3. UBICACIÓN)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -222,12 +177,11 @@ fun EvidenciaReporteScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Paso 1
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
                             modifier = Modifier
                                 .size(32.dp)
-                                .background(VerdeOscuro, CircleShape),
+                                .background(EcoVerdeOscuro, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -242,11 +196,10 @@ fun EvidenciaReporteScreen(
                             text = "CATEGORÍA",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = VerdeOscuro
+                            color = EcoVerdeOscuro
                         )
                     }
 
-                    // Paso 2 (Actual)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
                             modifier = Modifier
@@ -270,7 +223,6 @@ fun EvidenciaReporteScreen(
                         )
                     }
 
-                    // Paso 3
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
                             modifier = Modifier
@@ -297,7 +249,6 @@ fun EvidenciaReporteScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Linea de progreso del stepper (2/3 completado)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -307,7 +258,7 @@ fun EvidenciaReporteScreen(
                             .weight(2f)
                             .height(4.dp)
                             .clip(RoundedCornerShape(2.dp))
-                            .background(VerdeOscuro)
+                            .background(EcoVerdeOscuro)
                     )
                     Box(
                         modifier = Modifier
@@ -321,17 +272,18 @@ fun EvidenciaReporteScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Contenido desplazable
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                // 3. Tarjeta Resumen de Categoría Seleccionada
+                // Tarjeta Resumen de Categoría Seleccionada (tocable para cambiar)
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { navController.popBackStack() },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFECFDF5)),
                     border = BorderStroke(1.dp, Color(0xFFA7F3D0))
@@ -350,7 +302,7 @@ fun EvidenciaReporteScreen(
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .background(VerdeOscuro, CircleShape),
+                                    .background(EcoVerdeOscuro, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -367,22 +319,19 @@ fun EvidenciaReporteScreen(
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
                                     color = Color.White,
-                                    border = BorderStroke(1.dp, VerdeOscuro)
+                                    border = BorderStroke(1.dp, EcoVerdeOscuro)
                                 ) {
                                     Text(
                                         text = "Categoría Seleccionada",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = VerdeOscuro,
-                                        modifier = Modifier.padding(
-                                            horizontal = 8.dp,
-                                            vertical = 2.dp
-                                        )
+                                        color = EcoVerdeOscuro,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = categoriaNombre,
+                                    text = categoriaMostrada,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF111827)
@@ -399,7 +348,37 @@ fun EvidenciaReporteScreen(
                     }
                 }
 
-                // 4. Sección Fotos de Evidencia
+                // Título del reporte
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Título del Reporte",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF111827)
+                    )
+                    OutlinedTextField(
+                        value = borrador.titulo,
+                        onValueChange = { appViewModel.actualizarTitulo(it) },
+                        placeholder = {
+                            Text(
+                                "Ej. Basural en esquina del parque",
+                                color = Color.Gray,
+                                fontSize = 14.sp
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                            focusedBorderColor = EcoVerdeOscuro,
+                            unfocusedBorderColor = Color(0xFFE5E7EB)
+                        )
+                    )
+                }
+
+                // Fotos de Evidencia (Cámara y Galería reales con LazyRow)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -414,7 +393,7 @@ fun EvidenciaReporteScreen(
                                 color = Color(0xFF111827)
                             )
                             Text(
-                                text = "Captura el problema de forma clara",
+                                text = "Agrega fotos reales desde cámara o galería",
                                 fontSize = 12.sp,
                                 color = Color.Gray
                             )
@@ -425,7 +404,7 @@ fun EvidenciaReporteScreen(
                             color = Color(0xFFE0F2FE)
                         ) {
                             Text(
-                                text = "${fotosAdjuntas.size}/5 fotos",
+                                text = "${borrador.fotosPaths.size}/5 fotos",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF0284C7),
@@ -434,95 +413,111 @@ fun EvidenciaReporteScreen(
                         }
                     }
 
-                    // Fila de botones y fotos subidas
-                    Row(
+                    LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // Botón Cámara
-                        Card(
-                            modifier = Modifier
-                                .size(96.dp)
-                                .clickable {
-                                    if (fotosAdjuntas.size < 5) {
-                                        fotosAdjuntas.add("foto_${fotosAdjuntas.size + 1}")
-                                    }
-                                },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            border = BorderStroke(1.dp, Color(0xFFD1D5DB))
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                        item {
+                            Card(
+                                modifier = Modifier
+                                    .size(96.dp)
+                                    .clickable {
+                                        val tieneCamara = ContextCompat.checkSelfPermission(
+                                            context, Manifest.permission.CAMERA
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        if (tieneCamara) {
+                                            launchCamera()
+                                        } else {
+                                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                                        }
+                                    },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                border = BorderStroke(1.dp, Color(0xFFD1D5DB))
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .background(Color(0xFFF3F4F6), CircleShape),
-                                    contentAlignment = Alignment.Center
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.PhotoCamera,
-                                        contentDescription = "Cámara",
-                                        tint = Color(0xFF4B5563),
-                                        modifier = Modifier.size(20.dp)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .background(Color(0xFFF3F4F6), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.PhotoCamera,
+                                            contentDescription = "Cámara",
+                                            tint = Color(0xFF4B5563),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        text = "CÁMARA",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF374151)
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "CÁMARA",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF374151)
-                                )
                             }
                         }
 
-                        // Botón Galería
-                        Card(
-                            modifier = Modifier
-                                .size(96.dp)
-                                .clickable {
-                                    if (fotosAdjuntas.size < 5) {
-                                        fotosAdjuntas.add("foto_${fotosAdjuntas.size + 1}")
-                                    }
-                                },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            border = BorderStroke(1.dp, Color(0xFFD1D5DB))
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                        item {
+                            Card(
+                                modifier = Modifier
+                                    .size(96.dp)
+                                    .clickable {
+                                        if (borrador.fotosPaths.size >= 5) {
+                                            Toast.makeText(
+                                                context,
+                                                "Máximo 5 fotos por reporte",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else {
+                                            galleryLauncher.launch(
+                                                PickVisualMediaRequest(
+                                                    ActivityResultContracts.PickVisualMedia.ImageOnly
+                                                )
+                                            )
+                                        }
+                                    },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                border = BorderStroke(1.dp, Color(0xFFD1D5DB))
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .background(Color(0xFFF3F4F6), CircleShape),
-                                    contentAlignment = Alignment.Center
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Image,
-                                        contentDescription = "Galería",
-                                        tint = Color(0xFF4B5563),
-                                        modifier = Modifier.size(20.dp)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .background(Color(0xFFF3F4F6), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Image,
+                                            contentDescription = "Galería",
+                                            tint = Color(0xFF4B5563),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        text = "GALERÍA",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF374151)
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "GALERÍA",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF374151)
-                                )
                             }
                         }
 
-                        // Fotos adjuntas
-                        fotosAdjuntas.forEachIndexed { index, _ ->
+                        itemsIndexed(borrador.fotosPaths) { index, path ->
+                            val bitmap = remember(path) { cargarThumbnailBitmap(path) }
                             Box(
                                 modifier = Modifier
                                     .size(96.dp)
@@ -530,45 +525,41 @@ fun EvidenciaReporteScreen(
                                     .background(Color(0xFFDCFCE7))
                                     .border(1.dp, Color(0xFF86EFAC), RoundedCornerShape(16.dp))
                             ) {
-                                // Vista previa de la foto (ilustración simulada)
-                                Column(
-                                    modifier = Modifier.fillMaxSize(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Foto reporte",
-                                        tint = VerdeOscuro,
-                                        modifier = Modifier.size(32.dp)
+                                if (bitmap != null) {
+                                    Image(
+                                        bitmap = bitmap.asImageBitmap(),
+                                        contentDescription = "Foto ${index + 1}",
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
                                     )
-                                    Text(
-                                        text = "Foto ${index + 1}",
-                                        fontSize = 10.sp,
-                                        color = VerdeOscuro,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "Foto ${index + 1}",
+                                            fontSize = 11.sp,
+                                            color = EcoVerdeOscuro,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
 
-                                // Botón Eliminar Rojo (X) en la esquina superior derecha
                                 Box(
                                     modifier = Modifier
-                                        .size(22.dp)
+                                        .size(24.dp)
                                         .align(Alignment.TopEnd)
-                                        .padding(2.dp)
+                                        .padding(3.dp)
                                         .background(Color(0xFFEF4444), CircleShape)
-                                        .clickable {
-                                            if (fotosAdjuntas.isNotEmpty()) {
-                                                fotosAdjuntas.removeAt(index)
-                                            }
-                                        },
+                                        .clickable { appViewModel.eliminarFotoEn(index) },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = "Eliminar foto",
                                         tint = Color.White,
-                                        modifier = Modifier.size(12.dp)
+                                        modifier = Modifier.size(13.dp)
                                     )
                                 }
                             }
@@ -576,7 +567,7 @@ fun EvidenciaReporteScreen(
                     }
                 }
 
-                // 5. Sección Descripción del Problema
+                // Descripción del Problema
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "Descripción del Problema",
@@ -591,8 +582,8 @@ fun EvidenciaReporteScreen(
                     )
 
                     OutlinedTextField(
-                        value = descripcion,
-                        onValueChange = { descripcion = it },
+                        value = borrador.descripcion,
+                        onValueChange = { appViewModel.actualizarDescripcion(it) },
                         placeholder = {
                             Text(
                                 "Escribe aquí los detalles del reporte...",
@@ -607,7 +598,7 @@ fun EvidenciaReporteScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = Color.White,
                             unfocusedContainerColor = Color.White,
-                            focusedBorderColor = VerdeOscuro,
+                            focusedBorderColor = EcoVerdeOscuro,
                             unfocusedBorderColor = Color(0xFFE5E7EB)
                         )
                     )
@@ -625,14 +616,14 @@ fun EvidenciaReporteScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Mínimo 20 caracteres",
+                            text = "${borrador.descripcion.trim().length} caracteres",
                             fontSize = 11.sp,
                             color = Color.Gray
                         )
                     }
                 }
 
-                // 6. Botones Atrás y Continuar a Mapa
+                // Botones Atrás y Continuar a Mapa
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -652,15 +643,23 @@ fun EvidenciaReporteScreen(
 
                     Button(
                         onClick = {
-                            navController.navigate(Rutas.UBICACION_REPORTE)
+                            if (puedeContinuar) {
+                                navController.navigate(Rutas.UBICACION_REPORTE)
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Agrega un título, descripción o al menos una foto",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         },
-                        enabled = descripcion.length >= 20 || fotosAdjuntas.isNotEmpty(),
+                        enabled = puedeContinuar,
                         shape = RoundedCornerShape(24.dp),
                         modifier = Modifier
                             .weight(1.5f)
                             .height(50.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = VerdeBotonContinuar,
+                            containerColor = EcoVerdeOscuro,
                             disabledContainerColor = Color(0xFFCBD5E1),
                             contentColor = Color.White,
                             disabledContentColor = Color.Gray
@@ -681,7 +680,7 @@ fun EvidenciaReporteScreen(
                     }
                 }
 
-                // 7. Consejo de EcoRescate (Tarjeta ámbar al final)
+                // Consejo de EcoRescate
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -719,7 +718,7 @@ fun EvidenciaReporteScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Las fotos con buena luz y desde diferentes ángulos facilitan la validación del reporte.",
+                                text = "Las fotos con buena luz y una descripción clara facilitan la atención del reporte.",
                                 fontSize = 12.sp,
                                 color = Color(0xFFB45309),
                                 lineHeight = 16.sp

@@ -6,10 +6,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,24 +16,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -43,13 +37,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -57,48 +49,73 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import kotlin.math.roundToInt
-
-private val VerdeOscuro = Color(0xFF0B3D2E)
-private val FondoGris = Color(0xFFF8F9FA)
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.osmdroid.events.MapListener
+import org.osmdroid.events.ScrollEvent
+import org.osmdroid.events.ZoomEvent
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
 @Composable
-fun UbicacionReporteScreen(navController: NavController) {
+fun UbicacionReporteScreen(
+    navController: NavController,
+    appViewModel: AppViewModel
+) {
     val context = LocalContext.current
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var busquedaUbicacion by remember {
-        mutableStateOf("Av Tecnológico, Instituto Tecnológico de Agua...")
-    }
-    var reportConfirmado by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val scope = rememberCoroutineScope()
 
-    // Manejo de Permisos de Ubicación y Cámara
+    val perfil by appViewModel.perfil.collectAsState()
+    val reportes by appViewModel.reportes.collectAsState()
+    val borrador by appViewModel.borrador.collectAsState()
+
+    var busquedaTexto by rememberSaveable { mutableStateOf("") }
+    var esSatelital by rememberSaveable { mutableStateOf(false) }
+    var enviando by remember { mutableStateOf(false) }
+    var reportConfirmado by remember { mutableStateOf(false) }
+    var gpsInicialAplicado by rememberSaveable { mutableStateOf(false) }
+
+    val iniciales = perfil.nombre.trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+
+    val puntoInicial = remember { GeoPoint(borrador.latitud, borrador.longitud) }
+    val mapView = rememberOsmMapViewWithLifecycle(initialCenter = puntoInicial, initialZoom = 15.5)
+
     var permisosConcedidos by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
                 context, Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
         )
     }
 
@@ -106,8 +123,16 @@ fun UbicacionReporteScreen(navController: NavController) {
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permisos ->
         val ubicacionOk = permisos[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                permisos[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            permisos[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         permisosConcedidos = ubicacionOk
+        if (ubicacionOk) {
+            obtenerUbicacionActual(context) { punto ->
+                if (punto != null && estaEnAguascalientes(punto)) {
+                    mapView.controller.animateTo(punto, 16.0, 500L)
+                    appViewModel.actualizarUbicacion(punto.latitude, punto.longitude)
+                }
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -115,243 +140,137 @@ fun UbicacionReporteScreen(navController: NavController) {
             launcherPermisos.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.CAMERA
+                    Manifest.permission.ACCESS_COARSE_LOCATION
                 )
             )
+        } else if (!gpsInicialAplicado) {
+            gpsInicialAplicado = true
+            obtenerUbicacionActual(context) { punto ->
+                if (punto != null && estaEnAguascalientes(punto)) {
+                    mapView.controller.animateTo(punto, 16.0, 400L)
+                    appViewModel.actualizarUbicacion(punto.latitude, punto.longitude)
+                }
+            }
         }
     }
 
-    // Coordenadas simuladas dinámicas al arrastrar
-    var offsetX by remember { mutableFloatStateOf(0f) }
-    var offsetY by remember { mutableFloatStateOf(0f) }
+    val myLocationOverlay = remember(mapView) {
+        MyLocationNewOverlay(GpsMyLocationProvider(context), mapView)
+    }
 
-    val latitudBase = 21.87820135422561
-    val longitudBase = -102.2609083753366
+    DisposableEffect(permisosConcedidos, mapView) {
+        if (permisosConcedidos) {
+            myLocationOverlay.enableMyLocation()
+            if (!mapView.overlays.contains(myLocationOverlay)) {
+                mapView.overlays.add(myLocationOverlay)
+            }
+        } else {
+            myLocationOverlay.disableMyLocation()
+            mapView.overlays.remove(myLocationOverlay)
+        }
+        mapView.invalidate()
+        onDispose {
+            myLocationOverlay.disableMyLocation()
+        }
+    }
 
-    val latitudActual = latitudBase + (offsetY * 0.00001)
-    val longitudActual = longitudBase + (offsetX * 0.00001)
+    LaunchedEffect(esSatelital) {
+        mapView.setTileSource(if (esSatelital) SatelliteTileSource else ArcGISStreetTileSource)
+        mapView.invalidate()
+    }
 
-    Scaffold(
-        containerColor = FondoGris,
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color.White,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = {
-                        selectedTab = 0
-                        navController.navigate(Rutas.INICIO) {
-                            popUpTo(Rutas.INICIO) { inclusive = true }
-                        }
-                    },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-                    label = { Text("Inicio", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = {
-                        selectedTab = 1
-                        navController.navigate(Rutas.MAPA_LOCAL)
-                    },
-                    icon = { Icon(Icons.Default.Map, contentDescription = "Mapa") },
-                    label = { Text("Mapa", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Description, contentDescription = "Reportes") },
-                    label = { Text("Reportes", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                    label = { Text("Perfil", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
+    // Escuchar el arrastre/movimiento del mapa para actualizar las coordenadas reales del pin central
+    DisposableEffect(mapView) {
+        val listener = object : MapListener {
+            override fun onScroll(event: ScrollEvent?): Boolean {
+                val centro = mapView.mapCenter
+                appViewModel.actualizarUbicacion(centro.latitude, centro.longitude)
+                return false
+            }
+
+            override fun onZoom(event: ZoomEvent?): Boolean {
+                val centro = mapView.mapCenter
+                appViewModel.actualizarUbicacion(centro.latitude, centro.longitude)
+                return false
             }
         }
+        mapView.addMapListener(listener)
+        onDispose {
+            mapView.removeMapListener(listener)
+        }
+    }
+
+    // Geocodificación inversa con debounce cuando cambian las coordenadas
+    LaunchedEffect(borrador.latitud, borrador.longitud) {
+        delay(500L)
+        val direccion = obtenerDireccionDesdeCoordenadas(
+            context,
+            borrador.latitud,
+            borrador.longitud
+        )
+        if (!direccion.isNullOrBlank()) {
+            appViewModel.actualizarUbicacionTexto(direccion)
+        }
+    }
+
+    val ejecutarBusquedaDireccion = {
+        val q = busquedaTexto.trim()
+        if (q.isNotBlank()) {
+            keyboardController?.hide()
+            scope.launch {
+                val resultado = buscarCoordenadasPorTexto(context, q)
+                if (resultado != null) {
+                    val (punto, direccion) = resultado
+                    mapView.controller.animateTo(punto, 16.0, 600L)
+                    appViewModel.actualizarUbicacion(punto.latitude, punto.longitude, direccion)
+                } else {
+                    appViewModel.actualizarUbicacionTexto(q)
+                    Toast.makeText(
+                        context,
+                        "No se encontró la dirección en el mapa; se usará como referencia",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        containerColor = EcoFondoGris,
+        bottomBar = { EcoBottomNavBar(navController = navController, selectedIndex = 2) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // 1. Encabezado Superior: Ubicación del Reporte
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(modifier = Modifier.width(48.dp))
+            EcoTopBar(
+                titulo = "Ubicación del Reporte",
+                inicialesUsuario = iniciales,
+                reportesCount = reportes.size,
+                onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
+            )
 
-                Text(
-                    text = "Ubicación del Reporte",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1F2937)
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box {
-                        IconButton(onClick = { /* Notificaciones */ }) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notificaciones",
-                                tint = Color(0xFF374151)
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(Color.Red, CircleShape)
-                                .align(Alignment.TopEnd)
-                                .padding(top = 4.dp, end = 4.dp)
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = CircleShape,
-                        color = Color(0xFFE5E7EB),
-                        border = BorderStroke(1.dp, Color.White)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Perfil",
-                                tint = Color(0xFF6B7280)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 2. Contenedor del Mapa Interactivo y Controles Flotantes
+            // Contenedor de Mapa Real OpenStreetMap
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(Color(0xFFE2E8F0))
             ) {
-                // Dibujo simulado del Mapa (Calles de Aguascalientes)
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            detectTransformGestures { _, pan, _, _ ->
-                                offsetX += pan.x
-                                offsetY += pan.y
-                            }
-                        }
-                ) {
-                    val width = size.width
-                    val height = size.height
+                AndroidView(
+                    factory = { mapView },
+                    modifier = Modifier.fillMaxSize()
+                )
 
-                    // Fondo del mapa
-                    drawRect(color = Color(0xFFE5E9F0))
-
-                    // Manzanas / Zonas verdes del mapa
-                    drawRoundRect(
-                        color = Color(0xFFD1FAE5),
-                        topLeft = Offset(width * 0.1f + offsetX, height * 0.1f + offsetY),
-                        size = androidx.compose.ui.geometry.Size(200f, 150f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(16f, 16f)
-                    )
-                    drawRoundRect(
-                        color = Color(0xFFF3E8FF),
-                        topLeft = Offset(width * 0.5f + offsetX, height * 0.2f + offsetY),
-                        size = androidx.compose.ui.geometry.Size(220f, 180f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(16f, 16f)
-                    )
-
-                    // Calles / Avenidas principales (Líneas azules y blancas)
-                    val callePrincipal = Path().apply {
-                        moveTo(0f + offsetX, height * 0.4f + offsetY)
-                        lineTo(width + offsetX, height * 0.4f + offsetY)
-                    }
-                    drawPath(callePrincipal, color = Color(0xFF3B82F6), style = Stroke(width = 10f))
-
-                    val anilloPeriferico = Path().apply {
-                        addOval(
-                            androidx.compose.ui.geometry.Rect(
-                                width * 0.1f + offsetX,
-                                height * 0.15f + offsetY,
-                                width * 0.9f + offsetX,
-                                height * 0.75f + offsetY
-                            )
-                        )
-                    }
-                    drawPath(anilloPeriferico, color = Color(0xFF60A5FA), style = Stroke(width = 8f))
-
-                    val avenidaDiagonal = Path().apply {
-                        moveTo(width * 0.2f + offsetX, 0f + offsetY)
-                        lineTo(width * 0.8f + offsetX, height + offsetY)
-                    }
-                    drawPath(avenidaDiagonal, color = Color(0xFF93C5FD), style = Stroke(width = 6f))
-                }
-
-                // Etiqueta Aguascalientes en el centro del mapa
+                // Pin fijo en el centro del mapa (mientras el usuario arrastra el mapa debajo)
                 Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt() - 60) }
-                ) {
-                    Text(
-                        text = "Aguascalientes",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF475569)
-                    )
-                }
-
-                // Pin de Marcador Naranja en el Centro
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) },
+                    modifier = Modifier.align(Alignment.Center),
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // Insignia "ARRASTRAR MAPA"
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = VerdeOscuro,
+                            color = EcoVerdeOscuro,
                             shadowElevation = 4.dp
                         ) {
                             Text(
@@ -363,8 +282,6 @@ fun UbicacionReporteScreen(navController: NavController) {
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
-
-                        // Marcador de Mapa Naranja
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
@@ -382,43 +299,45 @@ fun UbicacionReporteScreen(navController: NavController) {
                     }
                 }
 
-                // Buscador flotante en la parte superior izquierda del mapa
+                // Buscador de dirección flotante
                 OutlinedTextField(
-                    value = busquedaUbicacion,
-                    onValueChange = { busquedaUbicacion = it },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Buscar ubicación",
-                            tint = Color.Gray
-                        )
+                    value = busquedaTexto,
+                    onValueChange = { busquedaTexto = it },
+                    placeholder = { Text("Buscar calle o colonia...", color = Color.Gray, fontSize = 13.sp) },
+                    trailingIcon = {
+                        IconButton(onClick = ejecutarBusquedaDireccion) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Buscar ubicación",
+                                tint = EcoVerdeOscuro
+                            )
+                        }
                     },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { ejecutarBusquedaDireccion() }),
                     modifier = Modifier
-                        .fillMaxWidth(0.75f)
+                        .fillMaxWidth(0.76f)
                         .align(Alignment.TopStart)
                         .padding(start = 16.dp, top = 16.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = Color.White,
                         unfocusedContainerColor = Color.White,
-                        focusedBorderColor = Color.Transparent,
+                        focusedBorderColor = EcoVerdeOscuro,
                         unfocusedBorderColor = Color.Transparent
                     )
                 )
 
-                // Botones Flotantes en la parte superior derecha del mapa
+                // Botones flotantes (GPS y Capas)
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(end = 16.dp, top = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Botón Mi Ubicación / GPS
                     FloatingActionButton(
                         onClick = {
-                            offsetX = 0f
-                            offsetY = 0f
                             if (!permisosConcedidos) {
                                 launcherPermisos.launch(
                                     arrayOf(
@@ -427,15 +346,33 @@ fun UbicacionReporteScreen(navController: NavController) {
                                     )
                                 )
                             } else {
-                                Toast.makeText(
-                                    context,
-                                    "Ubicación GPS actualizada",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                obtenerUbicacionActual(context) { punto ->
+                                    if (punto != null && estaEnAguascalientes(punto)) {
+                                        mapView.controller.animateTo(punto, 16.5, 500L)
+                                        appViewModel.actualizarUbicacion(punto.latitude, punto.longitude)
+                                        Toast.makeText(
+                                            context,
+                                            "Ubicación GPS actualizada",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    } else {
+                                        mapView.controller.animateTo(AGUASCALIENTES_CENTRO, 14.5, 500L)
+                                        appViewModel.actualizarUbicacion(
+                                            AGUASCALIENTES_CENTRO.latitude,
+                                            AGUASCALIENTES_CENTRO.longitude,
+                                            "Aguascalientes, Ags."
+                                        )
+                                        Toast.makeText(
+                                            context,
+                                            "Centrado en Aguascalientes, México",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
                             }
                         },
                         containerColor = Color.White,
-                        contentColor = VerdeOscuro,
+                        contentColor = EcoVerdeOscuro,
                         shape = RoundedCornerShape(14.dp),
                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
                         modifier = Modifier.size(44.dp)
@@ -447,11 +384,10 @@ fun UbicacionReporteScreen(navController: NavController) {
                         )
                     }
 
-                    // Botón Capas de Mapa
                     FloatingActionButton(
-                        onClick = { /* Cambiar capa */ },
-                        containerColor = Color.White,
-                        contentColor = Color.DarkGray,
+                        onClick = { esSatelital = !esSatelital },
+                        containerColor = if (esSatelital) EcoVerdeOscuro else Color.White,
+                        contentColor = if (esSatelital) Color.White else Color.DarkGray,
                         shape = RoundedCornerShape(14.dp),
                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
                         modifier = Modifier.size(44.dp)
@@ -465,7 +401,7 @@ fun UbicacionReporteScreen(navController: NavController) {
                 }
             }
 
-            // 3. Tarjeta / Hoja Inferior de Detalle de Ubicación Seleccionada
+            // Tarjeta inferior con detalle de ubicación y Confirmación real
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
@@ -476,9 +412,8 @@ fun UbicacionReporteScreen(navController: NavController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Barra de agarre / Drag handle superior
                     Box(
                         modifier = Modifier
                             .width(40.dp)
@@ -488,7 +423,6 @@ fun UbicacionReporteScreen(navController: NavController) {
                             .align(Alignment.CenterHorizontally)
                     )
 
-                    // Información de Ubicación Seleccionada
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -502,7 +436,7 @@ fun UbicacionReporteScreen(navController: NavController) {
                             Icon(
                                 imageVector = Icons.Default.LocationOn,
                                 contentDescription = "Ubicación",
-                                tint = VerdeOscuro,
+                                tint = EcoVerdeOscuro,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -517,13 +451,12 @@ fun UbicacionReporteScreen(navController: NavController) {
                             ) {
                                 Text(
                                     text = "UBICACIÓN SELECCIONADA",
-                                    fontSize = 13.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = VerdeOscuro
+                                    color = EcoVerdeOscuro
                                 )
-
                                 Text(
-                                    text = "GPS Preciso",
+                                    text = if (permisosConcedidos) "GPS Activo" else "Mapa manual",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF0284C7)
@@ -533,52 +466,51 @@ fun UbicacionReporteScreen(navController: NavController) {
                             Spacer(modifier = Modifier.height(2.dp))
 
                             Text(
-                                text = busquedaUbicacion,
+                                text = borrador.ubicacionTexto,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF111827),
-                                maxLines = 1
+                                maxLines = 2
                             )
 
                             Text(
-                                text = "Coordenadas: ${"%.6f".format(latitudActual)}, ${"%.6f".format(longitudActual)}",
+                                text = "Coordenadas: ${"%.6f".format(borrador.latitud)}, ${"%.6f".format(borrador.longitud)}",
                                 fontSize = 11.sp,
                                 color = Color.Gray
                             )
                         }
                     }
 
-                    // Banner de Advertencia / Instrucción Naranja
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         border = BorderStroke(1.dp, Color(0xFFFDE68A))
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(10.dp),
                             verticalAlignment = Alignment.Top
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(28.dp)
+                                    .size(26.dp)
                                     .background(Color(0xFFFEF3C7), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Info,
-                                    contentDescription = "Información",
+                                    contentDescription = null,
                                     tint = Color(0xFFD97706),
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(15.dp)
                                 )
                             }
 
                             Spacer(modifier = Modifier.width(10.dp))
 
                             Text(
-                                text = "Asegúrate de que el marcador naranja esté posicionado exactamente sobre el problema ambiental para una respuesta rápida.",
+                                text = "Mueve el mapa hasta centrar el marcador naranja sobre el problema ambiental.",
                                 fontSize = 12.sp,
                                 color = Color(0xFF92400E),
                                 lineHeight = 16.sp
@@ -586,14 +518,13 @@ fun UbicacionReporteScreen(navController: NavController) {
                         }
                     }
 
-                    // Botones Atrás y Confirmar
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedButton(
-                            onClick = { navController.popBackStack() },
+                            onClick = { if (!enviando) navController.popBackStack() },
                             shape = RoundedCornerShape(24.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -613,51 +544,45 @@ fun UbicacionReporteScreen(navController: NavController) {
                         }
 
                         Button(
+                            enabled = !enviando,
                             onClick = {
-                                val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
-                                val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
-                                val currentUser = auth.currentUser
-                                val uid = currentUser?.uid ?: ""
-
-                                val nuevoReporteData = hashMapOf(
-                                    "titulo" to "Reporte Ciudadano",
-                                    "categoria" to "residuos",
-                                    "descripcion" to "Reporte registrado en la app con ubicación GPS y evidencia.",
-                                    "latitud" to latitudActual,
-                                    "longitud" to longitudActual,
-                                    "ubicacionTexto" to busquedaUbicacion,
-                                    "estado" to "PENDIENTE",
-                                    "fechaText" to "Hace un momento",
-                                    "timestamp" to System.currentTimeMillis(),
-                                    "autorUid" to uid
+                                enviando = true
+                                appViewModel.enviarReporte(
+                                    onSuccess = {
+                                        enviando = false
+                                        reportConfirmado = true
+                                    },
+                                    onError = { errorMsg ->
+                                        enviando = false
+                                        Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
+                                    }
                                 )
-
-                                db.collection("reportes").add(nuevoReporteData)
-                                if (uid.isNotEmpty()) {
-                                    db.collection("users").document(uid).update(
-                                        "ecoPuntos",
-                                        com.google.firebase.firestore.FieldValue.increment(50)
-                                    )
-                                }
-                                reportConfirmado = true
                             },
                             shape = RoundedCornerShape(24.dp),
                             modifier = Modifier
                                 .weight(1.4f)
                                 .height(50.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = VerdeOscuro,
+                                containerColor = EcoVerdeOscuro,
                                 contentColor = Color.White
                             )
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Confirmar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                            if (enviando) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.dp
                                 )
+                            } else {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Confirmar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -665,13 +590,12 @@ fun UbicacionReporteScreen(navController: NavController) {
             }
         }
 
-        // Diálogo de Éxito al Confirmar Reporte
         if (reportConfirmado) {
             AlertDialog(
-                onDismissRequest = { reportConfirmado = false },
+                onDismissRequest = { },
                 title = { Text("¡Reporte Enviado con Éxito!", fontWeight = FontWeight.Bold) },
                 text = {
-                    Text("Tu reporte de contaminación ha sido registrado correctamente y derivado a las autoridades ambientales. ¡Ganaste +50 EcoPuntos!")
+                    Text("Tu reporte ha sido guardado en Firebase correctamente. ¡Ganaste +50 EcoPuntos!")
                 },
                 confirmButton = {
                     Button(
@@ -681,7 +605,7 @@ fun UbicacionReporteScreen(navController: NavController) {
                                 popUpTo(Rutas.INICIO) { inclusive = true }
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = VerdeOscuro)
+                        colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
                     ) {
                         Text("Volver al Inicio")
                     }

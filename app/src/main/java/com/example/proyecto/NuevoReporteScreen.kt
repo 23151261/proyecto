@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,30 +23,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Park
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,9 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
-private val VerdeOscuro = Color(0xFF0B3D2E)
-private val FondoGris = Color(0xFFF8F9FA)
-
 data class CategoriaReporte(
     val id: String,
     val titulo: String,
@@ -75,15 +64,26 @@ data class CategoriaReporte(
 )
 
 @Composable
-fun NuevoReporteScreen(navController: NavController) {
-    var categoriaSeleccionadaId by remember { mutableStateOf<String?>(null) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+fun NuevoReporteScreen(
+    navController: NavController,
+    appViewModel: AppViewModel
+) {
+    val perfil by appViewModel.perfil.collectAsState()
+    val reportes by appViewModel.reportes.collectAsState()
+    val borrador by appViewModel.borrador.collectAsState()
+    var mostrarAyuda by remember { mutableStateOf(false) }
+
+    val iniciales = perfil.nombre.trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
 
     val categorias = remember {
         listOf(
             CategoriaReporte(
                 id = "residuos",
-                titulo = "residuos y contaminación",
+                titulo = "Residuos y contaminación",
                 descripcion = "Basurales a cielo abierto, falta de recolección o residuos peligrosos.",
                 etiqueta = "Frecuente",
                 icono = Icons.Default.Delete,
@@ -92,8 +92,8 @@ fun NuevoReporteScreen(navController: NavController) {
             ),
             CategoriaReporte(
                 id = "agua",
-                titulo = "contaminación del agua",
-                descripcion = "Vertido de líquidos, agua estancada o contaminación de...",
+                titulo = "Contaminación del agua",
+                descripcion = "Vertido de líquidos, agua estancada o fugas en vía pública.",
                 etiqueta = "Crítico",
                 icono = Icons.Default.WaterDrop,
                 colorIcono = Color(0xFF0284C7),
@@ -101,7 +101,7 @@ fun NuevoReporteScreen(navController: NavController) {
             ),
             CategoriaReporte(
                 id = "deforestacion",
-                titulo = "deforestación y tala",
+                titulo = "Deforestación y tala",
                 descripcion = "Tala indiscriminada de árboles o pérdida de espacios verdes.",
                 etiqueta = "Urgente",
                 icono = Icons.Default.Park,
@@ -110,8 +110,8 @@ fun NuevoReporteScreen(navController: NavController) {
             ),
             CategoriaReporte(
                 id = "aire",
-                titulo = "calidad del aire",
-                descripcion = "Emisiones de humo industriales, olores fuertes o polvo excesivo.",
+                titulo = "Calidad del aire",
+                descripcion = "Emisiones de humo industriales, quema de basura o olores fuertes.",
                 etiqueta = "Observación",
                 icono = Icons.Default.Air,
                 colorIcono = Color(0xFF4B5563),
@@ -121,136 +121,22 @@ fun NuevoReporteScreen(navController: NavController) {
     }
 
     Scaffold(
-        containerColor = FondoGris,
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color.White,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = {
-                        selectedTab = 0
-                        navController.navigate(Rutas.INICIO) {
-                            popUpTo(Rutas.INICIO) { inclusive = true }
-                        }
-                    },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-                    label = { Text("Inicio", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = {
-                        selectedTab = 1
-                        navController.navigate(Rutas.MAPA_LOCAL)
-                    },
-                    icon = { Icon(Icons.Default.Map, contentDescription = "Mapa") },
-                    label = { Text("Mapa", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Description, contentDescription = "Reportes") },
-                    label = { Text("Reportes", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                    label = { Text("Perfil", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VerdeOscuro,
-                        selectedTextColor = VerdeOscuro,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray,
-                        indicatorColor = Color(0xFFE8F5E9)
-                    )
-                )
-            }
-        }
+        containerColor = EcoFondoGris,
+        bottomBar = { EcoBottomNavBar(navController = navController, selectedIndex = 2) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // 1. Encabezado Superior: Nuevo Reporte, Notificaciones y Avatar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(modifier = Modifier.width(48.dp))
+            EcoTopBar(
+                titulo = "Nuevo Reporte",
+                inicialesUsuario = iniciales,
+                reportesCount = reportes.size,
+                onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
+            )
 
-                Text(
-                    text = "Nuevo Reporte",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1F2937)
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box {
-                        IconButton(onClick = { /* Notificaciones */ }) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notificaciones",
-                                tint = Color(0xFF374151)
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(Color.Red, CircleShape)
-                                .align(Alignment.TopEnd)
-                                .padding(top = 4.dp, end = 4.dp)
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = CircleShape,
-                        color = Color(0xFFE5E7EB),
-                        border = BorderStroke(1.dp, Color.White)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Perfil",
-                                tint = Color(0xFF6B7280)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 2. Indicador de Paso (Paso 1 de 3)
+            // Indicador de Paso (Paso 1 de 3)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -261,7 +147,6 @@ fun NuevoReporteScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Barra de 3 segmentos
                     Row(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -271,7 +156,7 @@ fun NuevoReporteScreen(navController: NavController) {
                                 .weight(1f)
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp))
-                                .background(VerdeOscuro)
+                                .background(EcoVerdeOscuro)
                         )
                         Box(
                             modifier = Modifier
@@ -295,14 +180,13 @@ fun NuevoReporteScreen(navController: NavController) {
                         text = "Paso 1 de 3",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = VerdeOscuro
+                        color = EcoVerdeOscuro
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Contenido con Scroll
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -310,7 +194,6 @@ fun NuevoReporteScreen(navController: NavController) {
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // 3. Título y Flecha de Regreso
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
@@ -343,7 +226,6 @@ fun NuevoReporteScreen(navController: NavController) {
                     lineHeight = 18.sp
                 )
 
-                // 4. Etiqueta de Sección + Ayuda
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -358,12 +240,12 @@ fun NuevoReporteScreen(navController: NavController) {
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable { /* Mostrar ayuda */ }
+                        modifier = Modifier.clickable { mostrarAyuda = true }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = "Ayuda",
-                            tint = VerdeOscuro,
+                            tint = EcoVerdeOscuro,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -371,21 +253,24 @@ fun NuevoReporteScreen(navController: NavController) {
                             text = "Ayuda",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = VerdeOscuro
+                            color = EcoVerdeOscuro
                         )
                     }
                 }
 
-                // 5. Tarjetas de Categorías
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     categorias.forEach { cat ->
-                        val estaSeleccionada = cat.id == categoriaSeleccionadaId
+                        val estaSeleccionada = cat.id == borrador.categoriaId
 
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    categoriaSeleccionadaId = if (estaSeleccionada) null else cat.id
+                                    if (estaSeleccionada) {
+                                        appViewModel.seleccionarCategoria(null, "")
+                                    } else {
+                                        appViewModel.seleccionarCategoria(cat.id, cat.titulo)
+                                    }
                                 },
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
@@ -393,7 +278,7 @@ fun NuevoReporteScreen(navController: NavController) {
                             ),
                             border = BorderStroke(
                                 width = if (estaSeleccionada) 2.dp else 1.dp,
-                                color = if (estaSeleccionada) VerdeOscuro else Color(0xFFF3F4F6)
+                                color = if (estaSeleccionada) EcoVerdeOscuro else Color(0xFFF3F4F6)
                             ),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                         ) {
@@ -403,7 +288,6 @@ fun NuevoReporteScreen(navController: NavController) {
                                     .padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                // Ilustración / Icono contenedor a la izquierda
                                 Box(
                                     modifier = Modifier
                                         .size(64.dp)
@@ -421,7 +305,6 @@ fun NuevoReporteScreen(navController: NavController) {
 
                                 Spacer(modifier = Modifier.width(16.dp))
 
-                                // Texto informativo
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = cat.titulo,
@@ -438,7 +321,6 @@ fun NuevoReporteScreen(navController: NavController) {
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
 
-                                    // Badge de etiqueta
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
                                         color = Color(0xFFF3F4F6)
@@ -460,7 +342,7 @@ fun NuevoReporteScreen(navController: NavController) {
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = null,
-                                    tint = if (estaSeleccionada) VerdeOscuro else Color.LightGray,
+                                    tint = if (estaSeleccionada) EcoVerdeOscuro else Color.LightGray,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -470,7 +352,6 @@ fun NuevoReporteScreen(navController: NavController) {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 6. Botones inferiores (Atrás y Continuar)
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -490,17 +371,17 @@ fun NuevoReporteScreen(navController: NavController) {
 
                     Button(
                         onClick = {
-                            if (categoriaSeleccionadaId != null) {
+                            if (borrador.categoriaId != null) {
                                 navController.navigate(Rutas.EVIDENCIA_REPORTE)
                             }
                         },
-                        enabled = categoriaSeleccionadaId != null,
+                        enabled = borrador.categoriaId != null,
                         shape = RoundedCornerShape(24.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = VerdeOscuro,
+                            containerColor = EcoVerdeOscuro,
                             disabledContainerColor = Color(0xFFE5E7EB),
                             contentColor = Color.White,
                             disabledContentColor = Color.Gray
@@ -524,5 +405,28 @@ fun NuevoReporteScreen(navController: NavController) {
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
+    }
+
+    if (mostrarAyuda) {
+        AlertDialog(
+            onDismissRequest = { mostrarAyuda = false },
+            title = { Text("¿Cómo elegir una categoría?", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "• Residuos: basura acumulada, escombro o desechos tóxicos.\n" +
+                        "• Agua: fugas, aguas negras o contaminación de arroyos.\n" +
+                        "• Deforestación: tala no autorizada o poda urgente.\n" +
+                        "• Aire: quema de residuos, humo industrial u olores."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = { mostrarAyuda = false },
+                    colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
+                ) {
+                    Text("Entendido")
+                }
+            }
+        )
     }
 }

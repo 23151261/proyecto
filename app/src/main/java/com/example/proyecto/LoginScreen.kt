@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,8 +41,8 @@ private val VerdeOscuro = Color(0xFF0B3D2E)
 fun LoginScreen(navController: NavController) {
     val auth = FirebaseAuth.getInstance()
 
-    var esCiudadano by remember { mutableStateOf(true) }
-    var correo by remember { mutableStateOf("") }
+    var esCiudadano by rememberSaveable { mutableStateOf(true) }
+    var correo by rememberSaveable { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
     var verContrasena by remember { mutableStateOf(false) }
     var cargando by remember { mutableStateOf(false) }

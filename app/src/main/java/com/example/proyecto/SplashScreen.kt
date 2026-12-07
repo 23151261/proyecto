@@ -11,19 +11,23 @@ import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
 
-private const val DURACION_SPLASH_MS = 4500L
+private const val DURACION_SPLASH_LOGUEADO_MS = 900L
+private const val DURACION_SPLASH_LOGIN_MS = 1800L
 
 @Composable
 fun SplashScreen(navController: NavController) {
-
     LaunchedEffect(Unit) {
-        delay(DURACION_SPLASH_MS)
-
-        // Cada vez que se abre la app, se cierra la sesión anterior
-        FirebaseAuth.getInstance().signOut()
-
-        navController.navigate(Rutas.LOGIN) {
-            popUpTo(Rutas.SPLASH) { inclusive = true }
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        if (currentUser != null) {
+            delay(DURACION_SPLASH_LOGUEADO_MS)
+            navController.navigate(Rutas.INICIO) {
+                popUpTo(Rutas.SPLASH) { inclusive = true }
+            }
+        } else {
+            delay(DURACION_SPLASH_LOGIN_MS)
+            navController.navigate(Rutas.LOGIN) {
+                popUpTo(Rutas.SPLASH) { inclusive = true }
+            }
         }
     }
 
