@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EcoRescate</string>
+
+    <string name="report_title_water_leak">大通りでの漏水</string>
+    <string name="report_title_waste_accumulation">ゴミの不法投棄・集積</string>
+    <string name="report_title_tree_pruning">樹木の剪定が必要</string>
+    <string name="report_title_citizen_report">市民報告</string>
+    <string name="report_title_env_report">環境報告</string>
+
+    <!-- 共通 / ナビゲーション / ステータス -->
+    <string name="nav_home">ホーム</string>
+    <string name="nav_map">マップ</string>
+    <string name="nav_reports">報告</string>
+    <string name="nav_profile">プロフィール</string>
+    <string name="action_back">戻る</string>
+    <string name="action_go_back">← 戻る</string>
+    <string name="action_return">戻る</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_save">保存</string>
+    <string name="action_saving">保存中…</string>
+    <string name="action_understood">了解</string>
+    <string name="action_confirm">確定</string>
+    <string name="action_continue">次へ</string>
+    <string name="action_search">検索</string>
+    <string name="action_logout">ログアウト</string>
+    <string name="action_exit">ログアウト</string>
+    <string name="cd_notifications">通知</string>
+    <string name="cd_profile">プロフィール</string>
+    <string name="cd_back">戻る</string>
+
+    <string name="status_pending">保留中</string>
+    <string name="status_in_progress">対応中</string>
+    <string name="status_resolved">解決済み</string>
+
+    <string name="priority_low">低</string>
+    <string name="priority_medium">中</string>
+    <string name="priority_high">高</string>
+    <string name="priority_critical">緊急</string>
+    <string name="priority_short_high">高</string>
+    <string name="priority_short_medium">中</string>
+    <string name="priority_short_low">低</string>
+
+    <string name="role_citizen">市民</string>
+    <string name="role_authority">自治体・管理者</string>
+    <string name="user_default_name">ユーザー</string>
+    <string name="recent_label">最近</string>
+
+    <!-- レベル -->
+    <string name="level_1">レベル1：ボランティア</string>
+    <string name="level_2">レベル2：エクスプローラー</string>
+    <string name="level_3">レベル3：プロテクター</string>
+    <string name="level_4">レベル4：ガーディアン</string>
+    <string name="level_5">レベル5：ヒーロー</string>
+
+    <!-- カテゴリー -->
+    <string name="cat_water">水質汚染</string>
+    <string name="cat_waste">廃棄物・不法投棄</string>
+    <string name="cat_deforestation">森林伐採</string>
+    <string name="cat_air">大気汚染</string>
+    <string name="cat_other">環境インシデント</string>
+    <string name="cat_other_option">その他</string>
+
+    <string name="cat_short_water">水質</string>
+    <string name="cat_short_air">大気汚染</string>
+    <string name="cat_short_waste">廃棄物</string>
+    <string name="cat_short_deforestation">伐採・森林破壊</string>
+    <string name="cat_short_noise">騒音公害</string>
+    <string name="cat_short_other">その他</string>
+
+    <!-- TopBar / 報告詳細 -->
+    <string name="notif_title">最近のアクティビティ</string>
+    <string name="notif_active_reports">EcoRescateコミュニティで%1$d件の報告が追跡中です。</string>
+    <string name="notif_none">現在新しい通知はありません。</string>
+    <string name="detail_category_prefix">カテゴリー：%1$s</string>
+    <string name="detail_reported_by">報告者：%1$s</string>
+    <string name="detail_evidence_attached">添付された証拠写真：</string>
+    <string name="detail_report_photo_cd">報告写真</string>
+
+    <!-- ウェルカム -->
+    <string name="welcome_headline">ひとつひとつの報告で街の環境を変えよう</string>
+    <string name="welcome_subtitle">都市の生態系を守る市民ネットワークに参加しましょう。報告し、協力し、街に本当の変化をもたらしましょう。</string>
+    <string name="welcome_login">ログイン</string>
+    <string name="welcome_forgot_password">パスワードをお忘れですか？ 再設定</string>
+    <string name="welcome_create_account">アカウントをお持ちでないですか？ 新規登録</string>
+
+    <!-- ログイン -->
+    <string name="login_title">おかえりなさい</string>
+    <string name="login_subtitle">ログインして環境保護への取り組みを続けましょう。</string>
+    <string name="login_email">メールアドレス</string>
+    <string name="login_password">パスワード</string>
+    <string name="login_show">表示</string>
+    <string name="login_hide">非表示</string>
+    <string name="login_forgot">パスワードをお忘れですか？</string>
+    <string name="login_enter">ログイン</string>
+    <string name="login_no_account">アカウントをお持ちでないですか？ 新規登録</string>
+    <string name="login_err_empty">メールアドレスとパスワードを入力してください</string>
+    <string name="login_err_validate">アカウントを確認できませんでした。もう一度お試しください。</string>
+    <string name="login_err_invalid_profile">有効なプロフィールがありません。管理者にお問い合わせください。</string>
+    <string name="login_err_not_citizen">このアカウントは市民として登録されていません。管理者アクセスを選択してください。</string>
+    <string name="login_err_not_authority">このアカウントには自治体パネルへのアクセス権限がありません。</string>
+    <string name="login_err_verify_account">アカウント種別を確認できませんでした。通信状況をご確認のうえ再試行してください。</string>
+    <string name="login_err_wrong_credentials">メールアドレスまたはパスワードが正しくありません</string>
+
+    <!-- 管理者ログインポータル -->
+    <string name="auth_login_back_cd">市民ログインに戻る</string>
+    <string name="auth_login_badge">制限付きアクセス</string>
+    <string name="auth_login_title">自治体・管理者ポータル</string>
+    <string name="auth_login_subtitle">管轄地域の環境報告を管理し、状況を監視するにはログインしてください。</string>
+    <string name="auth_login_email_label">機関メールアドレス</string>
+    <string name="auth_login_email_placeholder">example@city.gov</string>
+    <string name="auth_login_password_label">パスワード</string>
+    <string name="auth_login_forgot">パスワードをお忘れですか？</string>
+    <string name="auth_login_keep_session">24時間ログイン状態を維持する</string>
+    <string name="auth_login_submit">ダッシュボードへ入る</string>
+    <string name="auth_login_hide_pwd_cd">パスワードを隠す</string>
+    <string name="auth_login_show_pwd_cd">パスワードを表示</string>
+
+    <!-- 新規登録 -->
+    <string name="reg_title">アカウント作成</string>
+    <string name="reg_full_name">氏名</string>
+    <string name="reg_phone_optional">電話番号（任意）</string>
+    <string name="reg_password_min">パスワード（8文字以上）</string>
+    <string name="reg_neighborhood">居住地域・地区</string>
+    <string name="reg_accept_terms">利用規約およびプライバシーポリシーに同意します</string>
+    <string name="reg_read_terms">利用規約を読む</string>
+    <string name="reg_err_required">氏名、メールアドレス、パスワードを入力してください</string>
+    <string name="reg_err_pwd_len">パスワードは8文字以上である必要があります</string>
+    <string name="reg_err_terms">利用規約に同意する必要があります</string>
+    <string name="reg_err_profile_save">アカウントは作成されましたが、プロフィールを保存できませんでした。後ほどログインをお試しください。</string>
+    <string name="reg_err_email_exists">このメールアドレスは既に登録されています</string>
+    <string name="reg_err_generic">アカウントを作成できませんでした。入力内容をご確認のうえ再試行してください</string>
+    <string name="reg_submit">登録を完了する</string>
+    <string name="reg_has_account">すでにアカウントをお持ちですか？ ログイン</string>
+
+    <!-- パスワード再設定 -->
+    <string name="rec_title">パスワードの再設定</string>
+    <string name="rec_helper">アカウント作成時に使用したメールアドレスを入力してください。再設定用のリンクをお送りします。</string>
+    <string name="rec_err_empty">メールアドレスを入力してください</string>
+    <string name="rec_success">送信しました。登録済みのアドレスであれば再設定リンクが届きます。迷惑メールフォルダもご確認ください。</string>
+    <string name="rec_err_send">メールを送信できませんでした。アドレスに誤りがないかご確認ください。</string>
+    <string name="rec_submit">パスワードを再設定</string>
+
+    <!-- 利用規約 -->
+    <string name="terms_title">利用規約</string>
+    <string name="terms_updated">最終更新日：2026年9月21日</string>
+    <string name="terms_intro">EcoRescateへようこそ。本サービスをご利用またはご登録いただく前に、以下の利用規約をよくお読みください。</string>
+    <string name="terms_s1_t">1. 規約への同意</string>
+    <string name="terms_s1_b">EcoRescateアプリにアクセス、閲覧、または利用することにより、本利用規約およびプライバシーポリシーに拘束されることに同意したものとみなされます。いずれかの条項に同意できない場合は、本アプリのご利用をお控えください。</string>
+    <string name="terms_s2_t">2. サービスの目的</string>
+    <string name="terms_s2_b">EcoRescateは、不法投棄、水質汚染・滞留水、森林伐採、大気汚染などの都市環境問題を報告するための市民プラットフォームです。報告は対応および追跡のため関係当局へ共有されます。</string>
+    <string name="terms_s3_t">3. サービスの利用</string>
+    <string name="terms_s3_b">利用資格：本アプリを利用するには、成人であるか、保護者・法定代理人の同意と監督の下で利用する必要があります。\n\nユーザーアカウント：ログイン情報（メールアドレス・パスワード）の機密保持およびアカウント上で行われるすべての活動について責任を負います。\n\nアカウント種別：市民アカウントと自治体・管理者アカウントがあります。管理者アカウントは自治体または政府機関の職員専用です。</string>
+    <string name="terms_s4_t">4. 市民による報告</string>
+    <string name="terms_s4_b">報告は事実に基づき、実際の環境問題に関するものでなければなりません。虚偽の報告、悪意のある重複投稿、攻撃的または他者を害する目的の投稿は禁止されています。\n\n報告を送信することで、カテゴリー、説明、写真、位置情報が担当当局と共有されることに同意したものとみなされます。\n\nEcoRescateは報告を仲介しますが、一定期間内の対応や問題の解決を保証するものではありません。</string>
+    <string name="terms_s5_t">5. 写真と位置情報</string>
+    <string name="terms_s5_b">報告を送信する際、カメラ、ギャラリー、GPS位置情報へのアクセス許可を求める場合があります。これらは問題の記録と場所の特定のみに使用されます。\n\n個人を特定できる人物、未成年者、車両のナンバープレート、第三者の個人情報が写った画像はアップロードしないでください。投稿内容の責任は利用者にあります。</string>
+    <string name="terms_s6_t">6. Ecoポイント</string>
+    <string name="terms_s6_b">Ecoポイントは市民参加に対する表彰です。金銭的価値はなく、現金との交換はできません。また予告なく変更または取り消される場合があります。有効な報告に対して付与され、不正利用が確認された場合は剥奪されることがあります。</string>
+    <string name="terms_s7_t">7. 個人情報の保護</string>
+    <string name="terms_s7_b">EcoRescateは、氏名、メールアドレス、電話番号（任意）、居住地域、および報告データを収集します。これらはアカウント管理、報告の追跡、サービス向上のために使用されます。\n\n個人情報を第三者に販売することはありません。追跡対応が必要な場合のみ、担当当局と共有されます。</string>
+    <string name="terms_s8_t">8. 禁止事項</string>
+    <string name="terms_s8_b">環境保護以外の目的での利用、他者や自治体職員へのなりすまし、他人のアカウントへの不正アクセス、アプリの動作妨害、違法または攻撃的なコンテンツの投稿は禁止されています。\n\n違反した場合、アカウントの停止または削除を行うことがあります。</string>
+    <string name="terms_s9_t">9. 免責事項</string>
+    <string name="terms_s9_b">EcoRescateは現状有姿で提供されます。当局の対応遅延や未対応、サービスの中断、アプリの利用や他ユーザーの投稿情報に起因する損害について責任を負いません。</string>
+    <string name="terms_s10_t">10. 規約の変更</string>
+    <string name="terms_s10_b">本利用規約はいつでも更新される場合があります。変更内容はアプリ内に掲載され、継続して利用することで最新版の規約に同意したものとみなされます。</string>
+    <string name="terms_s11_t">11. お問い合わせ</string>
+    <string name="terms_s11_b">本規約やデータの取り扱いについてご不明な点がございましたら、アプリ内のお問い合わせセクションよりご連絡ください。</string>
+
+    <!-- ホーム -->
+    <string name="home_search_placeholder">報告を検索…</string>
+    <string name="home_hello">こんにちは、%1$sさん！</string>
+    <string name="home_zone">地域：%1$s</string>
+    <string name="home_commitment">あなたの行動が街を変えています。</string>
+    <string name="home_banner_title">緑の未来のために力を合わせよう</string>
+    <string name="home_banner_desc">確認された報告ごとに+50 Ecoポイントを獲得してレベルアップ。</string>
+    <string name="home_level_progress">レベル進捗</string>
+    <string name="home_your_ecopoints">現在のEcoポイント</string>
+    <string name="home_your_reports_count">あなたが送信した報告：%1$d件</string>
+    <string name="home_next_level">次のレベル：%1$s pts</string>
+    <string name="home_remaining_pts">あと %1$s pts</string>
+    <string name="home_quick_actions">クイックアクション</string>
+    <string name="home_new_report">新規報告</string>
+    <string name="home_new_report_sub">問題を報告する</string>
+    <string name="home_local_map">地域マップ</string>
+    <string name="home_local_map_sub">周辺の状況を見る</string>
+    <string name="home_recent_tracking">最近の追跡状況</string>
+    <string name="home_see_all">すべて見る</string>
+    <string name="home_empty_reports">Firebaseにまだ報告が登録されていません。「新規報告」から最初の報告を作成しましょう。</string>
+    <string name="home_empty_search">「%1$s」に一致する報告が見つかりませんでした。</string>
+    <string name="home_community_impact">コミュニティの成果</string>
+    <string name="home_stat_reports">報告数</string>
+    <string name="home_stat_resolved">解決済み</string>
+    <string name="home_stat_volunteers">ボランティア</string>
+
+    <!-- 報告一覧 -->
+    <string name="reports_title">報告一覧</string>
+    <string name="reports_search_placeholder">タイトルや地域で検索…</string>
+    <string name="filter_all">すべて</string>
+    <string name="filter_mine">自分の報告</string>
+    <string name="filter_pending">保留中</string>
+    <string name="filter_in_progress">対応中</string>
+    <string name="filter_resolved">解決済み</string>
+    <string name="reports_empty_filter">現在のフィルターに一致する報告はありません。</string>
+
+    <!-- プロフィール -->
+    <string name="profile_title">マイプロフィール</string>
+    <string name="profile_edit">プロフィールを編集</string>
+    <string name="profile_ecopoints">Ecoポイント</string>
+    <string name="profile_my_reports">自分の報告</string>
+    <string name="profile_resolved">解決済み</string>
+    <string name="profile_pts_progress">%1$d / %2$d pts</string>
+    <string name="profile_account_data">アカウント情報 (FIREBASE)</string>
+    <string name="profile_email">メールアドレス</string>
+    <string name="profile_not_registered">未登録</string>
+    <string name="profile_phone">電話番号</string>
+    <string name="profile_no_phone">電話番号未登録</string>
+    <string name="profile_neighborhood">地域 / エリア</string>
+    <string name="profile_no_zone">地域未登録</string>
+    <string name="profile_account_type">アカウント種別</string>
+    <string name="profile_settings_section">プロフィール設定</string>
+    <string name="profile_language_label">アプリの言語</string>
+    <string name="profile_language_desc">アプリ全体で使用する表示言語を選択してください。</string>
+    <string name="profile_language_changed">言語を%1$sに変更しました</string>
+    <string name="profile_my_reports_header">自分の報告 (%1$d)</string>
+    <string name="profile_new_plus">+ 新規</string>
+    <string name="profile_no_reports">このアカウントではまだ報告を送信していません。</string>
+    <string name="profile_edit_dialog_title">プロフィール編集</string>
+    <string name="profile_updated_toast">プロフィールを更新しました</string>
+    <string name="profile_logout_dialog_title">ログアウト</string>
+    <string name="profile_logout_dialog_msg">現在のセッションからログアウトしますか？</string>
+
+    <!-- 新規報告 -->
+    <string name="new_report_title">新規報告</string>
+    <string name="new_report_step_1">ステップ 1 / 3</string>
+    <string name="new_report_heading">何が起きていますか？</string>
+    <string name="new_report_desc">適切な担当当局へ振り分けるため、環境問題を最もよく表すカテゴリーを選択してください。</string>
+    <string name="new_report_main_categories">主なカテゴリー</string>
+    <string name="new_report_help">ヘルプ</string>
+    <string name="new_report_help_title">カテゴリーの選び方</string>
+    <string name="new_report_help_body">• 廃棄物：ごみの放置、がれき、有害廃棄物。\n• 水質：漏水、下水、河川の汚染。\n• 森林伐採：無断伐採や緊急の樹木管理。\n• 大気：ごみの焼却、工場のばい煙、悪臭。\n• その他：騒音、野生動物の保護、上記以外の環境問題。</string>
+
+    <string name="cat_waste_desc">不法投棄、ごみ収集の未実施、または有害廃棄物。</string>
+    <string name="cat_waste_tag">頻発</string>
+    <string name="cat_water_desc">液体の流出、滞留水、または公道での漏水。</string>
+    <string name="cat_water_tag">重大</string>
+    <string name="cat_deforestation_desc">無秩序な樹木の伐採や緑地の喪失。</string>
+    <string name="cat_deforestation_tag">緊急</string>
+    <string name="cat_air_desc">工場のばい煙、ごみの焼却、または強い悪臭。</string>
+    <string name="cat_air_tag">監視</string>
+    <string name="cat_other_desc">騒音、野生動物の保護、または上記以外の環境問題。</string>
+    <string name="cat_other_tag">一般</string>
+
+    <!-- 報告の証拠 -->
+    <string name="evidence_title">報告の証拠</string>
+    <string name="evidence_step_category">カテゴリー</string>
+    <string name="evidence_step_evidence">証拠</string>
+    <string name="evidence_step_location">場所</string>
+    <string name="evidence_selected_category">選択中のカテゴリー</string>
+    <string name="evidence_report_title_label">報告タイトル</string>
+    <string name="evidence_report_title_hint">例：公園の角の不法投棄</string>
+    <string name="evidence_photos_title">証拠写真</string>
+    <string name="evidence_photos_sub">カメラまたはギャラリーから実際の写真を追加</string>
+    <string name="evidence_photos_count">%1$d/5 枚</string>
+    <string name="evidence_camera">カメラ</string>
+    <string name="evidence_gallery">ギャラリー</string>
+    <string name="evidence_photo_n">写真 %1$d</string>
+    <string name="evidence_desc_title">問題の詳細</string>
+    <string name="evidence_desc_sub">関連する詳細を記入してください（臭い、危険性、経過時間など）</string>
+    <string name="evidence_desc_hint">ここに報告の詳細を入力…</string>
+    <string name="evidence_char_count">%1$d 文字</string>
+    <string name="evidence_continue_map">マップへ進む</string>
+    <string name="evidence_tip_title">EcoRescateのヒント</string>
+    <string name="evidence_tip_body">明るい場所での写真と分かりやすい説明があると、対応がスムーズになります。</string>
+    <string name="evidence_toast_cancel">撮影をキャンセルしました</string>
+    <string name="evidence_toast_max">1件の報告につき写真は最大5枚までです</string>
+    <string name="evidence_toast_cam_perm">写真を撮影するにはカメラの権限が必要です</string>
+    <string name="evidence_toast_img_err">選択した画像を読み込めませんでした</string>
+    <string name="evidence_toast_need_input">タイトル、詳細、または写真を1枚以上追加してください</string>
+
+    <!-- 報告の場所 -->
+    <string name="location_title">報告の場所</string>
+    <string name="location_drag_map">地図をドラッグ</string>
+    <string name="location_search_hint">通りや地区を検索…</string>
+    <string name="location_selected_label">選択された場所</string>
+    <string name="location_gps_active">GPS有効</string>
+    <string name="location_manual_map">手動マップ</string>
+    <string name="location_coords">座標：%1$s, %2$s</string>
+    <string name="location_tip">オレンジ色のマーカーが環境問題の位置に合うよう地図を動かしてください。</string>
+    <string name="location_toast_addr_fallback">地図上で住所が見つかりませんでした。入力文字を参照として使用します</string>
+    <string name="location_toast_gps_updated">GPS位置情報を更新しました</string>
+    <string name="location_toast_centered_ags">アグアスカリエンテス（メキシコ）を中心に表示</string>
+    <string name="location_success_title">報告が送信されました！</string>
+    <string name="location_success_body">報告がFirebaseに保存されました。+50 Ecoポイントを獲得しました！</string>
+    <string name="location_back_home">ホームに戻る</string>
+
+    <!-- 地域マップ -->
+    <string name="map_title">地域マップ</string>
+    <string name="map_search_hint">地域や報告を検索…</string>
+    <string name="map_toast_no_match">一致する結果が見つかりませんでした</string>
+    <string name="map_toast_centered_me">現在地を中心に表示しました</string>
+    <string name="map_view_detail">報告の詳細を見る</string>
+
+    <!-- ViewModel / エラー -->
+    <string name="vm_default_report_title">環境報告</string>
+    <string name="vm_default_location_text">登録済みの場所</string>
+    <string name="vm_default_incident_desc">%1$sで報告された環境問題。</string>
+    <string name="vm_err_session_expired">セッションの有効期限が切れました。再度ログインしてください。</string>
+    <string name="vm_err_save_report">報告を保存できませんでした。もう一度お試しください。</string>
+    <string name="vm_err_no_session">有効なセッションがありません。</string>
+    <string name="vm_err_update_profile">プロフィールを更新できませんでした。</string>
+    <string name="vm_err_invalid_report_id">無効な報告IDです。</string>
+    <string name="vm_err_update_status">報告のステータスを更新できませんでした。</string>
+    <string name="vm_err_create_order">現地調査指示書を発行できませんでした。</string>
+    <string name="vm_default_inspection_title">環境調査</string>
+
+    <!-- 管理者パネル -->
+    <string name="admin_panel_title">管理者コントロールパネル</string>
+    <string name="admin_default_name">管理者</string>
+    <string name="admin_menu_spatial">空間分析</string>
+    <string name="admin_menu_orders">発行済み指示 (%1$d)</string>
+    <string name="admin_menu_language">言語 (%1$s)</string>
+    <string name="admin_language_dialog_title">言語を選択</string>
+    <string name="admin_welcome_title">おかえりなさい、\n管理者さん！</string>
+    <string name="admin_welcome_prefix">街の環境状況をリアルタイムで監視します。本日即座の対応が必要な</string>
+    <string name="admin_welcome_critical">%1$d件の緊急報告</string>
+    <string name="admin_welcome_suffix">があります。</string>
+    <string name="admin_btn_view_reports">報告を見る</string>
+    <string name="admin_btn_download_pdf">PDFをダウンロード</string>
+    <string name="admin_pdf_error">PDFを生成できませんでした</string>
+    <string name="admin_kpi_total">総報告数</string>
+    <string name="admin_kpi_critical">保留中の緊急案件</string>
+    <string name="admin_kpi_resolved">解決済み（今月）</string>
+    <string name="admin_kpi_response">平均対応時間</string>
+    <string name="admin_recent_alerts">最近のアラート</string>
+    <string name="admin_recent_alerts_sub">システムに登録された最新の報告</string>
+    <string name="admin_table_id">ID</string>
+    <string name="admin_table_cat">カテゴリー</string>
+    <string name="admin_table_zone">地域</string>
+    <string name="admin_alerts_empty">該当するアラートが見つかりませんでした。</string>
+    <string name="admin_critical_map_title">重要エリアマップ</string>
+    <string name="admin_critical_map_sub">リアルタイム地理空間分析</string>
+    <string name="admin_critical_map_desc">地理的な傾向を把握し、清掃チームの配置を最適化します。</string>
+    <string name="admin_open_map">マップを開く</string>
+    <string name="admin_notif_title">本日の緊急アラート</string>
+    <string name="admin_notif_body">未対応の報告が%1$d件、発行済みの調査指示書が%2$d件あります。</string>
+    <string name="admin_notif_go_map">エリアマップへ</string>
+
+    <!-- 管理者グラフ -->
+    <string name="chart_trend_title">管理トレンド</string>
+    <string name="chart_trend_sub">直近半年の受信報告数と解決数の推移</string>
+    <string name="chart_last_6m">直近6ヶ月</string>
+    <string name="chart_prev_sem">前半年</string>
+    <string name="chart_received">受信</string>
+    <string name="chart_resolved">解決済み</string>
+    <string name="chart_dist_title">カテゴリー別分布</string>
+    <string name="chart_dist_sub">市民報告の主な集中分野</string>
+    <string name="chart_cat_water">水質</string>
+    <string name="chart_cat_air">大気</string>
+    <string name="chart_cat_waste">廃棄物</string>
+    <string name="chart_cat_noise">騒音</string>
+    <string name="chart_cat_def_other">森林伐採 / その他</string>
+    <string name="chart_cat_other_short">その他</string>
+
+    <!-- 管理者エリアマップ -->
+    <string name="admin_map_title">エリアマップ</string>
+    <string name="admin_map_spatial_title">空間分析</string>
+    <string name="admin_map_heat_sub">%1$s · AGS</string>
+    <string name="admin_map_intensity">重要度ヒートマップ</string>
+    <string name="admin_map_live">更新：ライブ</string>
+    <string name="admin_map_low">低</string>
+    <string name="admin_map_moderate">中</string>
+    <string name="admin_map_critical">緊急</string>
+    <string name="admin_map_idx_general">総合指数</string>
+    <string name="admin_map_idx_water">水質指数</string>
+    <string name="admin_map_idx_air">大気質指数</string>
+    <string name="admin_map_critical_zones">重要エリア</string>
+    <string name="admin_map_interventions">実施中の対応 %1$d件</string>
+    <string name="admin_map_hotspots">検出された\nホットスポット</string>
+    <string name="admin_map_results">%1$d件の結果</string>
+    <string name="admin_map_recommended_action">推奨アクション</string>
+    <string name="admin_map_generate_order">調査指示書を作成</string>
+    <string name="admin_map_indicators_cat">カテゴリー別指標</string>
+    <string name="admin_map_trend_col">傾向</string>
+    <string name="admin_map_marker_snippet">報告 %1$d件 · 優先度：%2$s</string>
+
+    <!-- ホットスポット詳細 / 調査指示書 / 一覧 -->
+    <string name="admin_detail_title">ホットスポット詳細</string>
+    <string name="admin_detail_priority">優先度：%1$s</string>
+    <string name="admin_detail_coord">座標：%1$s, %2$s</string>
+    <string name="admin_detail_impact_radius">影響半径 · 380m</string>
+    <string name="admin_detail_diagnosis">エリア診断</string>
+    <string name="admin_detail_citizen_evidence">市民からの添付証拠</string>
+    <string name="admin_detail_ops_tracking">運用ステータス管理</string>
+    <string name="admin_detail_ops_desc">この環境課題の対応ステータスを更新します。</string>
+    <string name="admin_detail_status_updated">Firebaseのステータスを「%1$s」に更新しました</string>
+    <string name="admin_detail_status_marked">ステータスを「%1$s」に設定しました（記録を残すには指示書を発行してください）</string>
+    <string name="admin_detail_related_orders">登録済み調査指示書</string>
+    <string name="admin_order_responsible">担当者：%1$s</string>
+    <string name="admin_order_scheduled">予定日時：%1$s</string>
+    <string name="admin_order_protocol">実施手順：%1$s</string>
+
+    <string name="admin_order_title">調査指示書</string>
+    <string name="admin_order_issued_title">調査指示書を発行しました</string>
+    <string name="admin_order_issued_body">指示書 %1$s が正常に登録・割り当てられました。</string>
+    <string name="admin_order_folio">管理番号</string>
+    <string name="admin_order_zone">地域</string>
+    <string name="admin_order_brigade_resp">担当班 / 責任者</string>
+    <string name="admin_order_datetime">日時</string>
+    <string name="admin_order_priority_label">優先度</string>
+    <string name="admin_order_view_issued">発行済み指示を見る</string>
+    <string name="admin_order_back_spatial">空間分析に戻る</string>
+    <string name="admin_order_inspection_prefix">%1$s 調査</string>
+    <string name="admin_order_change_target">対象地点を変更：</string>
+    <string name="admin_order_assign_title">調査班・担当者の割り当て</string>
+    <string name="admin_order_inspector_label">調査員または担当班の名前</string>
+    <string name="admin_order_datetime_title">予定日時</string>
+    <string name="admin_order_today">今日</string>
+    <string name="admin_order_tomorrow">明日</string>
+    <string name="admin_order_in_3_days">3日後</string>
+    <string name="admin_order_date">日付</string>
+    <string name="admin_order_time">時刻</string>
+    <string name="admin_order_priority_level">優先度レベル</string>
+    <string name="admin_order_protocol_title">現場対応手順 / アクション</string>
+    <string name="admin_order_obs_label">備考および作業指示</string>
+    <string name="admin_order_err_resp">担当者を選択または入力してください。</string>
+    <string name="admin_order_err_date">調査日を入力してください。</string>
+    <string name="admin_order_confirm_btn">確定して指示書を発行</string>
+
+    <string name="admin_list_title">報告と指示書</string>
+    <string name="admin_list_tab_reports">報告 (%1$d)</string>
+    <string name="admin_list_tab_orders">指示書 (%1$d)</string>
+    <string name="admin_list_search_hint">タイトル、カテゴリー、地域で検索…</string>
+    <string name="admin_list_empty_reports">選択したフィルターに一致する報告はありません。</string>
+    <string name="admin_list_empty_orders">まだ調査指示書が発行されていません。</string>
+
+    <!-- 管理者モデル / PDF -->
+    <string name="esp_waste_tab">廃棄物</string>
+    <string name="esp_waste_analysis">固形廃棄物</string>
+    <string name="esp_waste_map">固形廃棄物</string>
+    <string name="esp_water_tab">水質</string>
+    <string name="esp_water_analysis">水質管理</string>
+    <string name="esp_water_map">水質汚染</string>
+    <string name="esp_air_tab">大気</string>
+    <string name="esp_air_analysis">大気質</string>
+    <string name="esp_air_map">大気質</string>
+
+    <string name="ind_collection">収集率</string>
+    <string name="ind_water_purity">水質清浄度</string>
+    <string name="ind_storm_drain">雨水排水</string>
+    <string name="ind_clean_air">清浄空気</string>
+    <string name="ind_emission_ctrl">排出管理</string>
+
+    <string name="rec_waste">北部工業地帯およびセダソ公園で報告の異常な増加が検出されました。現地調査班の派遣を推奨します。</string>
+    <string name="rec_water">エロエス公園および南部河川敷で濁度の上昇と不法排水が記録されました。水質調査とサンプリングを推奨します。</string>
+    <string name="rec_air">北部工業地帯で粒子状物質の急上昇が検出されました。排出管理班の派遣を推奨します。</string>
+
+    <string name="act_waste_1">写真による現状記録</string>
+    <string name="act_waste_2">清掃チームの出動</string>
+    <string name="act_waste_3">自治体からの通知と罰則</string>
+    <string name="act_waste_4">回収コンテナの設置</string>
+    <string name="act_water_1">物理化学的サンプリング</string>
+    <string name="act_water_2">雨水排水口の点検</string>
+    <string name="act_water_3">排水の予防的停止措置</string>
+    <string name="act_water_4">浚渫と衛生改善</string>
+    <string name="act_air_1">PM2.5 / PM10 粒子測定</string>
+    <string name="act_air_2">工場フィルター監査</string>
+    <string name="act_air_3">野焼きの中止措置</string>
+    <string name="act_air_4">環境検査報告書の作成</string>
+
+    <string name="brig_waste_1">東部清掃チーム</string>
+    <string name="brig_waste_2">北部環境対策班</string>
+    <string name="brig_waste_3">市環境検査官 04</string>
+    <string name="brig_water_1">水質対策ユニット 02</string>
+    <string name="brig_water_2">水質検査ラボ</string>
+    <string name="brig_water_3">南部衛生対策班</string>
+    <string name="brig_air_1">大気監視ユニット 01</string>
+    <string name="brig_air_2">北部工業検査班</string>
+    <string name="brig_air_3">排出規制対策班</string>
+
+    <string name="hotspot_cluster_desc">この地域で市民から報告された環境問題の集積。</string>
+    <string name="hotspot_citizen_desc">%1$sで登録された市民報告。</string>
+
+    <string name="pdf_title">EcoRescate · 環境管理エグゼクティブレポート</string>
+    <string name="pdf_subtitle">自治体・管理者ポータル作成 · %1$s</string>
+    <string name="pdf_indicators">指標サマリー</string>
+    <string name="pdf_total_reports">• 総報告数：%1$d</string>
+    <string name="pdf_critical_pending">• 保留中の緊急案件：%1$d</string>
+    <string name="pdf_in_attention">• 対応中：%1$d</string>
+    <string name="pdf_resolved">• 解決済み：%1$d</string>
+    <string name="pdf_orders_issued">• 発行済み調査指示書：%1$d</string>
+    <string name="pdf_recent_alerts">最近のアラート</string>
+    <string name="pdf_no_reports">システムに登録された市民報告はありません。</string>
+    <string name="pdf_email_subject">EcoRescate エグゼクティブレポート</string>
+    <string name="pdf_chooser_title">PDFレポートを出力</string>
+</resources>

@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EcoRescate</string>
+
+    <string name="report_title_water_leak">Water leak on Main Ave</string>
+    <string name="report_title_waste_accumulation">Waste accumulation</string>
+    <string name="report_title_tree_pruning">Tree pruning needed</string>
+    <string name="report_title_citizen_report">Citizen Report</string>
+    <string name="report_title_env_report">Environmental Report</string>
+
+    <!-- Common / Navigation / Status -->
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_profile">Profile</string>
+    <string name="action_back">Back</string>
+    <string name="action_go_back">← Back</string>
+    <string name="action_return">Go back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_saving">Saving…</string>
+    <string name="action_understood">Got it</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_search">Search</string>
+    <string name="action_logout">Log out</string>
+    <string name="action_exit">Log out</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_profile">Profile</string>
+    <string name="cd_back">Back</string>
+
+    <string name="status_pending">PENDING</string>
+    <string name="status_in_progress">IN PROGRESS</string>
+    <string name="status_resolved">RESOLVED</string>
+
+    <string name="priority_low">LOW</string>
+    <string name="priority_medium">MEDIUM</string>
+    <string name="priority_high">HIGH</string>
+    <string name="priority_critical">CRITICAL</string>
+    <string name="priority_short_high">High</string>
+    <string name="priority_short_medium">Medium</string>
+    <string name="priority_short_low">Low</string>
+
+    <string name="role_citizen">Citizen</string>
+    <string name="role_authority">Authority</string>
+    <string name="user_default_name">User</string>
+    <string name="recent_label">Recent</string>
+
+    <!-- Levels -->
+    <string name="level_1">Level 1: Volunteer</string>
+    <string name="level_2">Level 2: Explorer</string>
+    <string name="level_3">Level 3: Protector</string>
+    <string name="level_4">Level 4: Guardian</string>
+    <string name="level_5">Level 5: Hero</string>
+
+    <!-- Categories -->
+    <string name="cat_water">Water pollution</string>
+    <string name="cat_waste">Waste and pollution</string>
+    <string name="cat_deforestation">Deforestation and logging</string>
+    <string name="cat_air">Air quality</string>
+    <string name="cat_other">Environmental incident</string>
+    <string name="cat_other_option">Other</string>
+
+    <string name="cat_short_water">Water Quality</string>
+    <string name="cat_short_air">Air Pollution</string>
+    <string name="cat_short_waste">Solid Waste</string>
+    <string name="cat_short_deforestation">Logging &amp; Deforestation</string>
+    <string name="cat_short_noise">Noise Pollution</string>
+    <string name="cat_short_other">Other</string>
+
+    <!-- TopBar / Report Detail -->
+    <string name="notif_title">Recent Activity</string>
+    <string name="notif_active_reports">There are %1$d active reports being tracked in the EcoRescate community.</string>
+    <string name="notif_none">No new notifications at the moment.</string>
+    <string name="detail_category_prefix">Category: %1$s</string>
+    <string name="detail_reported_by">Reported by: %1$s</string>
+    <string name="detail_evidence_attached">Attached evidence:</string>
+    <string name="detail_report_photo_cd">Report photo</string>
+
+    <!-- Welcome -->
+    <string name="welcome_headline">Transform your surroundings with every report</string>
+    <string name="welcome_subtitle">Join the citizen network protecting urban ecosystems. Report, collaborate, and make a real impact in your city.</string>
+    <string name="welcome_login">Sign in</string>
+    <string name="welcome_forgot_password">Forgot your password? Recover</string>
+    <string name="welcome_create_account">Don\'t have an account? Create one</string>
+
+    <!-- Login -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to continue your environmental impact.</string>
+    <string name="login_email">Email address</string>
+    <string name="login_password">Password</string>
+    <string name="login_show">Show</string>
+    <string name="login_hide">Hide</string>
+    <string name="login_forgot">Forgot your password?</string>
+    <string name="login_enter">SIGN IN</string>
+    <string name="login_no_account">Don\'t have an account? Create one</string>
+    <string name="login_err_empty">Enter your email and password</string>
+    <string name="login_err_validate">Could not validate account. Please try again.</string>
+    <string name="login_err_invalid_profile">Account does not have a valid profile. Contact an administrator.</string>
+    <string name="login_err_not_citizen">This account is not registered as a citizen. Select Authority access.</string>
+    <string name="login_err_not_authority">This account is not authorized to access the authority dashboard.</string>
+    <string name="login_err_verify_account">Could not verify account type. Check your connection and try again.</string>
+    <string name="login_err_wrong_credentials">Incorrect email or password</string>
+
+    <!-- Authority Login Portal -->
+    <string name="auth_login_back_cd">Back to citizen access</string>
+    <string name="auth_login_badge">RESTRICTED ACCESS</string>
+    <string name="auth_login_title">Authority Portal</string>
+    <string name="auth_login_subtitle">Sign in to manage environmental reports and monitor impact within your jurisdiction.</string>
+    <string name="auth_login_email_label">INSTITUTIONAL EMAIL</string>
+    <string name="auth_login_email_placeholder">example@city.gov</string>
+    <string name="auth_login_password_label">PASSWORD</string>
+    <string name="auth_login_forgot">Forgot password?</string>
+    <string name="auth_login_keep_session">Keep session active for 24 hours</string>
+    <string name="auth_login_submit">ENTER DASHBOARD</string>
+    <string name="auth_login_hide_pwd_cd">Hide password</string>
+    <string name="auth_login_show_pwd_cd">Show password</string>
+
+    <!-- Register -->
+    <string name="reg_title">Create your account</string>
+    <string name="reg_full_name">Full name</string>
+    <string name="reg_phone_optional">Phone (optional)</string>
+    <string name="reg_password_min">Password (minimum 8 characters)</string>
+    <string name="reg_neighborhood">Neighborhood / Area</string>
+    <string name="reg_accept_terms">I accept the Terms &amp; Conditions and Privacy Policy</string>
+    <string name="reg_read_terms">Read Terms &amp; Conditions</string>
+    <string name="reg_err_required">Fill in name, email, and password</string>
+    <string name="reg_err_pwd_len">Password must be at least 8 characters long</string>
+    <string name="reg_err_terms">You must accept the terms and conditions</string>
+    <string name="reg_err_profile_save">Account created, but your profile could not be saved. Try signing in later.</string>
+    <string name="reg_err_email_exists">That email is already registered</string>
+    <string name="reg_err_generic">Could not create account. Check your details and try again</string>
+    <string name="reg_submit">COMPLETE SIGN UP</string>
+    <string name="reg_has_account">Already have an account? Sign in</string>
+
+    <!-- Recover Password -->
+    <string name="rec_title">Recover your password</string>
+    <string name="rec_helper">Enter the email you used to create your account. We will send you a link to reset your password.</string>
+    <string name="rec_err_empty">Enter your email address</string>
+    <string name="rec_success">Done. If the email is registered, we sent a reset link. Please also check your spam folder.</string>
+    <string name="rec_err_send">Could not send email. Check that it is typed correctly.</string>
+    <string name="rec_submit">RECOVER PASSWORD</string>
+
+    <!-- Terms & Conditions -->
+    <string name="terms_title">Terms &amp; Conditions</string>
+    <string name="terms_updated">Last updated: September 21, 2026</string>
+    <string name="terms_intro">Welcome to EcoRescate. Please read the following terms and conditions carefully before using our services or registering in the app.</string>
+    <string name="terms_s1_t">1. Acceptance of Terms</string>
+    <string name="terms_s1_b">By accessing, browsing, or using the EcoRescate application, you agree to be bound by these Terms &amp; Conditions and our Privacy Notice. If you do not agree with any part, please refrain from using the application.</string>
+    <string name="terms_s2_t">2. Purpose of the Service</string>
+    <string name="terms_s2_b">EcoRescate is a citizen platform for reporting urban environmental incidents, such as illegal dumping, water pollution or stagnation, tree felling, and poor air quality. Reports are routed to the corresponding authority for attention and follow-up.</string>
+    <string name="terms_s3_t">3. Use of the Service</string>
+    <string name="terms_s3_b">Eligibility: You must be of legal age or have the authorization and supervision of your parents or legal guardians to use this app.\n\nUser account: You are responsible for maintaining the confidentiality of your login credentials (email and password), as well as all activities under your account.\n\nAccount types: There are Citizen and Authority accounts. Authority accounts are exclusively for municipal or government agency staff.</string>
+    <string name="terms_s4_t">4. Citizen Reports</string>
+    <string name="terms_s4_b">Reports must be truthful and refer to real environmental incidents. Submitting false, maliciously repeated, offensive, or harmful reports is prohibited.\n\nBy submitting a report, you agree that its category, description, photos, and location may be shared with the responsible authority.\n\nEcoRescate routes reports, but does not guarantee resolution within a specific timeframe.</string>
+    <string name="terms_s5_t">5. Photos and Location</string>
+    <string name="terms_s5_b">To submit a report, the app may request access to your camera, gallery, and GPS location. These permissions are used solely to document and locate the incident.\n\nDo not upload images showing identifiable people, minors, license plates, or third-party personal information. You are responsible for the content you upload.</string>
+    <string name="terms_s6_t">6. EcoPoints</string>
+    <string name="terms_s6_b">EcoPoints recognize citizen participation. They have no monetary value, cannot be exchanged for cash, and may be modified or revoked. They are awarded for valid reports and may be removed if misuse is detected.</string>
+    <string name="terms_s7_t">7. Personal Data Protection</string>
+    <string name="terms_s7_b">EcoRescate collects your name, email, phone (optional), neighborhood, and report data. This data is used to manage your account, track reports, and improve the service.\n\nWe do not sell your personal information. It is only shared with the authorities handling your reports when needed for follow-up.</string>
+    <string name="terms_s8_t">8. Prohibited Conduct</string>
+    <string name="terms_s8_b">It is prohibited to use the app for non-environmental purposes, impersonate another person or authority, attempt to access other accounts, disrupt app operation, or post illegal or offensive content.\n\nViolations may result in account suspension or deletion.</string>
+    <string name="terms_s9_t">9. Limitation of Liability</string>
+    <string name="terms_s9_b">EcoRescate is provided \"as is\". We are not liable for delays or lack of response from authorities, service interruptions, or damages arising from using the app or information posted by other users.</string>
+    <string name="terms_s10_t">10. Modifications</string>
+    <string name="terms_s10_b">We may update these Terms &amp; Conditions at any time. Changes will be published in the app and continued use implies acceptance of the current version.</string>
+    <string name="terms_s11_t">11. Contact</string>
+    <string name="terms_s11_b">If you have questions about these terms or your data usage, you can reach out through the Contact section of the application.</string>
+
+    <!-- Home -->
+    <string name="home_search_placeholder">Search reports…</string>
+    <string name="home_hello">Hello, %1$s!</string>
+    <string name="home_zone">Area: %1$s</string>
+    <string name="home_commitment">Your commitment is transforming our city.</string>
+    <string name="home_banner_title">United for a green future</string>
+    <string name="home_banner_desc">Each verified report earns +50 EcoPoints to level up.</string>
+    <string name="home_level_progress">LEVEL PROGRESS</string>
+    <string name="home_your_ecopoints">YOUR ECOPOINTS</string>
+    <string name="home_your_reports_count">%1$d report(s) submitted by you</string>
+    <string name="home_next_level">Next level: %1$s pts</string>
+    <string name="home_remaining_pts">%1$s pts left</string>
+    <string name="home_quick_actions">QUICK ACTIONS</string>
+    <string name="home_new_report">New report</string>
+    <string name="home_new_report_sub">Report an issue</string>
+    <string name="home_local_map">Local map</string>
+    <string name="home_local_map_sub">View nearby areas</string>
+    <string name="home_recent_tracking">RECENT TRACKING</string>
+    <string name="home_see_all">SEE ALL</string>
+    <string name="home_empty_reports">No reports registered in Firebase yet. Create the first one from New report.</string>
+    <string name="home_empty_search">No reports found for \"%1$s\".</string>
+    <string name="home_community_impact">COMMUNITY IMPACT</string>
+    <string name="home_stat_reports">REPORTS</string>
+    <string name="home_stat_resolved">RESOLVED</string>
+    <string name="home_stat_volunteers">VOLUNTEERS</string>
+
+    <!-- Reports -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_search_placeholder">Search by title or area…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_mine">My reports</string>
+    <string name="filter_pending">Pending</string>
+    <string name="filter_in_progress">In progress</string>
+    <string name="filter_resolved">Resolved</string>
+    <string name="reports_empty_filter">No reports match the current filter.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">My Profile</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_ecopoints">EcoPoints</string>
+    <string name="profile_my_reports">My Reports</string>
+    <string name="profile_resolved">Resolved</string>
+    <string name="profile_pts_progress">%1$d / %2$d pts</string>
+    <string name="profile_account_data">ACCOUNT DETAILS (FIREBASE)</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_not_registered">Not registered</string>
+    <string name="profile_phone">Phone</string>
+    <string name="profile_no_phone">No phone registered</string>
+    <string name="profile_neighborhood">Neighborhood / Area</string>
+    <string name="profile_no_zone">No area registered</string>
+    <string name="profile_account_type">Account type</string>
+    <string name="profile_settings_section">PROFILE SETTINGS</string>
+    <string name="profile_language_label">App language</string>
+    <string name="profile_language_desc">Choose the language used throughout the application.</string>
+    <string name="profile_language_changed">Language changed to %1$s</string>
+    <string name="profile_my_reports_header">MY REPORTS (%1$d)</string>
+    <string name="profile_new_plus">+ New</string>
+    <string name="profile_no_reports">You haven\'t submitted any reports with this account yet.</string>
+    <string name="profile_edit_dialog_title">Edit Profile</string>
+    <string name="profile_updated_toast">Profile updated</string>
+    <string name="profile_logout_dialog_title">Log out</string>
+    <string name="profile_logout_dialog_msg">Do you want to log out of your current session?</string>
+
+    <!-- New Report -->
+    <string name="new_report_title">New Report</string>
+    <string name="new_report_step_1">Step 1 of 3</string>
+    <string name="new_report_heading">What is happening?</string>
+    <string name="new_report_desc">Select the category that best describes the environmental issue so we can route it to the right authority.</string>
+    <string name="new_report_main_categories">MAIN CATEGORIES</string>
+    <string name="new_report_help">Help</string>
+    <string name="new_report_help_title">How to choose a category?</string>
+    <string name="new_report_help_body">• Waste: accumulated trash, debris, or hazardous waste.\n• Water: leaks, sewage, or stream contamination.\n• Deforestation: unauthorized logging or urgent tree care.\n• Air: trash burning, industrial smoke, or strong odors.\n• Other: excessive noise, wildlife at risk, or other unlisted issues.</string>
+
+    <string name="cat_waste_desc">Illegal open dumps, lack of waste collection, or hazardous waste.</string>
+    <string name="cat_waste_tag">Frequent</string>
+    <string name="cat_water_desc">Liquid spills, stagnant water, or public street leaks.</string>
+    <string name="cat_water_tag">Critical</string>
+    <string name="cat_deforestation_desc">Indiscriminate tree felling or loss of green areas.</string>
+    <string name="cat_deforestation_tag">Urgent</string>
+    <string name="cat_air_desc">Industrial smoke emissions, trash burning, or strong odors.</string>
+    <string name="cat_air_tag">Observation</string>
+    <string name="cat_other_desc">Excessive noise, wildlife at risk, or another unlisted environmental issue.</string>
+    <string name="cat_other_tag">General</string>
+
+    <!-- Report Evidence -->
+    <string name="evidence_title">Report Evidence</string>
+    <string name="evidence_step_category">CATEGORY</string>
+    <string name="evidence_step_evidence">EVIDENCE</string>
+    <string name="evidence_step_location">LOCATION</string>
+    <string name="evidence_selected_category">Selected Category</string>
+    <string name="evidence_report_title_label">Report Title</string>
+    <string name="evidence_report_title_hint">E.g. Illegal dump at park corner</string>
+    <string name="evidence_photos_title">Evidence Photos</string>
+    <string name="evidence_photos_sub">Add real photos from camera or gallery</string>
+    <string name="evidence_photos_count">%1$d/5 photos</string>
+    <string name="evidence_camera">CAMERA</string>
+    <string name="evidence_gallery">GALLERY</string>
+    <string name="evidence_photo_n">Photo %1$d</string>
+    <string name="evidence_desc_title">Issue Description</string>
+    <string name="evidence_desc_sub">Explain relevant details (e.g. odor, risks, duration)</string>
+    <string name="evidence_desc_hint">Write report details here…</string>
+    <string name="evidence_char_count">%1$d characters</string>
+    <string name="evidence_continue_map">Continue to Map</string>
+    <string name="evidence_tip_title">EcoRescate Tip</string>
+    <string name="evidence_tip_body">Well-lit photos and a clear description help authorities respond faster.</string>
+    <string name="evidence_toast_cancel">Capture cancelled</string>
+    <string name="evidence_toast_max">Maximum 5 photos per report</string>
+    <string name="evidence_toast_cam_perm">Camera permission is required to take photos</string>
+    <string name="evidence_toast_img_err">Could not load selected image</string>
+    <string name="evidence_toast_need_input">Add a title, description, or at least one photo</string>
+
+    <!-- Report Location -->
+    <string name="location_title">Report Location</string>
+    <string name="location_drag_map">DRAG MAP</string>
+    <string name="location_search_hint">Search street or neighborhood…</string>
+    <string name="location_selected_label">SELECTED LOCATION</string>
+    <string name="location_gps_active">GPS Active</string>
+    <string name="location_manual_map">Manual map</string>
+    <string name="location_coords">Coordinates: %1$s, %2$s</string>
+    <string name="location_tip">Move the map until the orange marker is centered on the environmental issue.</string>
+    <string name="location_toast_addr_fallback">Address not found on map; using text as reference</string>
+    <string name="location_toast_gps_updated">GPS location updated</string>
+    <string name="location_toast_centered_ags">Centered on Aguascalientes, Mexico</string>
+    <string name="location_success_title">Report Submitted Successfully!</string>
+    <string name="location_success_body">Your report has been saved to Firebase. You earned +50 EcoPoints!</string>
+    <string name="location_back_home">Back to Home</string>
+
+    <!-- Local Map -->
+    <string name="map_title">Local Map</string>
+    <string name="map_search_hint">Search area or report…</string>
+    <string name="map_toast_no_match">No matches found</string>
+    <string name="map_toast_centered_me">Centered on your location</string>
+    <string name="map_view_detail">VIEW REPORT DETAILS</string>
+
+    <!-- ViewModel / Errors -->
+    <string name="vm_default_report_title">Environmental Report</string>
+    <string name="vm_default_location_text">Recorded location</string>
+    <string name="vm_default_incident_desc">Environmental incident reported at %1$s.</string>
+    <string name="vm_err_session_expired">Your session expired. Please sign in again.</string>
+    <string name="vm_err_save_report">Could not save the report. Please try again.</string>
+    <string name="vm_err_no_session">No active session.</string>
+    <string name="vm_err_update_profile">Could not update profile.</string>
+    <string name="vm_err_invalid_report_id">Invalid report identifier.</string>
+    <string name="vm_err_update_status">Could not update report status.</string>
+    <string name="vm_err_create_order">Could not issue inspection order.</string>
+    <string name="vm_default_inspection_title">Environmental inspection</string>
+
+    <!-- Authority / Admin Panel -->
+    <string name="admin_panel_title">Administrator Control Panel</string>
+    <string name="admin_default_name">Administrator</string>
+    <string name="admin_menu_spatial">Spatial Analysis</string>
+    <string name="admin_menu_orders">Issued Orders (%1$d)</string>
+    <string name="admin_menu_language">Language (%1$s)</string>
+    <string name="admin_language_dialog_title">Select language</string>
+    <string name="admin_welcome_title">Welcome back,\nAdministrator!</string>
+    <string name="admin_welcome_prefix">Monitor the city\'s environmental status in real time. You have </string>
+    <string name="admin_welcome_critical">%1$d critical reports</string>
+    <string name="admin_welcome_suffix"> requiring immediate attention today.</string>
+    <string name="admin_btn_view_reports">View Reports</string>
+    <string name="admin_btn_download_pdf">Download PDF</string>
+    <string name="admin_pdf_error">Could not generate PDF</string>
+    <string name="admin_kpi_total">TOTAL REPORTS</string>
+    <string name="admin_kpi_critical">CRITICAL PENDING</string>
+    <string name="admin_kpi_resolved">RESOLVED (MONTH)</string>
+    <string name="admin_kpi_response">RESPONSE TIME</string>
+    <string name="admin_recent_alerts">Recent Alerts</string>
+    <string name="admin_recent_alerts_sub">Latest reports entered into the system</string>
+    <string name="admin_table_id">ID</string>
+    <string name="admin_table_cat">CATEGORY</string>
+    <string name="admin_table_zone">ZONE</string>
+    <string name="admin_alerts_empty">No alerts found matching that search.</string>
+    <string name="admin_critical_map_title">Critical Zones Map</string>
+    <string name="admin_critical_map_sub">Real-time geospatial analysis</string>
+    <string name="admin_critical_map_desc">Identify geographic patterns and optimize cleanup crew deployment.</string>
+    <string name="admin_open_map">Open Map</string>
+    <string name="admin_notif_title">Daily Critical Alerts</string>
+    <string name="admin_notif_body">There are %1$d pending reports and %2$d inspection orders issued.</string>
+    <string name="admin_notif_go_map">Go to Zones Map</string>
+
+    <!-- Admin Charts -->
+    <string name="chart_trend_title">Management Trend</string>
+    <string name="chart_trend_sub">Reports received vs. resolved over the last semester</string>
+    <string name="chart_last_6m">Last 6 Months</string>
+    <string name="chart_prev_sem">Prev. Semester</string>
+    <string name="chart_received">Received</string>
+    <string name="chart_resolved">Resolved</string>
+    <string name="chart_dist_title">Distribution by Category</string>
+    <string name="chart_dist_sub">Main citizen report hotspots</string>
+    <string name="chart_cat_water">Water</string>
+    <string name="chart_cat_air">Air</string>
+    <string name="chart_cat_waste">Waste</string>
+    <string name="chart_cat_noise">Noise</string>
+    <string name="chart_cat_def_other">Deforestation / Other</string>
+    <string name="chart_cat_other_short">Other</string>
+
+    <!-- Admin Zones Map -->
+    <string name="admin_map_title">Zones map</string>
+    <string name="admin_map_spatial_title">Spatial Analysis</string>
+    <string name="admin_map_heat_sub">%1$s · AGS</string>
+    <string name="admin_map_intensity">CRITICAL INTENSITY</string>
+    <string name="admin_map_live">Updated: Live</string>
+    <string name="admin_map_low">Low</string>
+    <string name="admin_map_moderate">Moderate</string>
+    <string name="admin_map_critical">Critical</string>
+    <string name="admin_map_idx_general">OVERALL INDEX</string>
+    <string name="admin_map_idx_water">WATER INDEX</string>
+    <string name="admin_map_idx_air">AIR QUALITY INDEX</string>
+    <string name="admin_map_critical_zones">CRITICAL ZONES</string>
+    <string name="admin_map_interventions">%1$d active actions</string>
+    <string name="admin_map_hotspots">Detected\nHotspots</string>
+    <string name="admin_map_results">%1$d results</string>
+    <string name="admin_map_recommended_action">Recommended Action</string>
+    <string name="admin_map_generate_order">Generate Inspection Order</string>
+    <string name="admin_map_indicators_cat">Indicators by Category</string>
+    <string name="admin_map_trend_col">Trend</string>
+    <string name="admin_map_marker_snippet">%1$d reports · %2$s Priority</string>
+
+    <!-- Hotspot Detail / Inspection Order / Admin List -->
+    <string name="admin_detail_title">Hotspot Detail</string>
+    <string name="admin_detail_priority">%1$s Priority</string>
+    <string name="admin_detail_coord">Coord: %1$s, %2$s</string>
+    <string name="admin_detail_impact_radius">IMPACT RADIUS · 380m</string>
+    <string name="admin_detail_diagnosis">Area Diagnosis</string>
+    <string name="admin_detail_citizen_evidence">Attached Citizen Evidence</string>
+    <string name="admin_detail_ops_tracking">Operational Tracking</string>
+    <string name="admin_detail_ops_desc">Update the attention status for this environmental hotspot.</string>
+    <string name="admin_detail_status_updated">Status updated to %1$s in Firebase</string>
+    <string name="admin_detail_status_marked">Status marked as %1$s (issue an order to record tracking)</string>
+    <string name="admin_detail_related_orders">Registered Inspection Orders</string>
+    <string name="admin_order_responsible">Responsible: %1$s</string>
+    <string name="admin_order_scheduled">Scheduled: %1$s</string>
+    <string name="admin_order_protocol">Protocol: %1$s</string>
+
+    <string name="admin_order_title">Inspection Order</string>
+    <string name="admin_order_issued_title">Inspection Order Issued</string>
+    <string name="admin_order_issued_body">Order %1$s has been registered and assigned successfully.</string>
+    <string name="admin_order_folio">Folio</string>
+    <string name="admin_order_zone">Zone</string>
+    <string name="admin_order_brigade_resp">Crew / Resp.</string>
+    <string name="admin_order_datetime">Date &amp; Time</string>
+    <string name="admin_order_priority_label">Priority</string>
+    <string name="admin_order_view_issued">View Issued Orders</string>
+    <string name="admin_order_back_spatial">Back to Spatial Analysis</string>
+    <string name="admin_order_inspection_prefix">%1$s Inspection</string>
+    <string name="admin_order_change_target">Change target point:</string>
+    <string name="admin_order_assign_title">Crew / Responsible Assignment</string>
+    <string name="admin_order_inspector_label">Inspector or crew name</string>
+    <string name="admin_order_datetime_title">Scheduled Date &amp; Time</string>
+    <string name="admin_order_today">Today</string>
+    <string name="admin_order_tomorrow">Tomorrow</string>
+    <string name="admin_order_in_3_days">In 3 days</string>
+    <string name="admin_order_date">Date</string>
+    <string name="admin_order_time">Time</string>
+    <string name="admin_order_priority_level">Priority Level</string>
+    <string name="admin_order_protocol_title">Field Protocol / Actions</string>
+    <string name="admin_order_obs_label">Operational notes and instructions</string>
+    <string name="admin_order_err_resp">Select or enter an assigned person/crew.</string>
+    <string name="admin_order_err_date">Enter the inspection date.</string>
+    <string name="admin_order_confirm_btn">Confirm &amp; Issue Order</string>
+
+    <string name="admin_list_title">Reports &amp; Orders</string>
+    <string name="admin_list_tab_reports">Reports (%1$d)</string>
+    <string name="admin_list_tab_orders">Orders (%1$d)</string>
+    <string name="admin_list_search_hint">Search by title, category, or zone…</string>
+    <string name="admin_list_empty_reports">No reports match the selected filter.</string>
+    <string name="admin_list_empty_orders">No inspection orders have been issued yet.</string>
+
+    <!-- Authority Models / PDF -->
+    <string name="esp_waste_tab">Waste</string>
+    <string name="esp_waste_analysis">Solid Waste</string>
+    <string name="esp_waste_map">SOLID WASTE</string>
+    <string name="esp_water_tab">Water</string>
+    <string name="esp_water_analysis">Water Quality</string>
+    <string name="esp_water_map">WATER POLLUTION</string>
+    <string name="esp_air_tab">Air</string>
+    <string name="esp_air_analysis">Air Quality</string>
+    <string name="esp_air_map">AIR QUALITY</string>
+
+    <string name="ind_collection">Collection</string>
+    <string name="ind_water_purity">Water Purity</string>
+    <string name="ind_storm_drain">Storm Drain</string>
+    <string name="ind_clean_air">Clean Air</string>
+    <string name="ind_emission_ctrl">Emission Ctrl</string>
+
+    <string name="rec_waste">An unusual increase in reports was detected in North Industrial Zone and Cedazo Park. Deploying an inspection crew is recommended.</string>
+    <string name="rec_water">Increased turbidity and irregular discharges were recorded in Héroes Park and South Bank. Hydraulic inspection and sampling are recommended.</string>
+    <string name="rec_air">Particulate matter spikes were detected in North Industrial Zone. Deploying an emission control crew is recommended.</string>
+
+    <string name="act_waste_1">Photographic documentation</string>
+    <string name="act_waste_2">Cleanup crew deployment</string>
+    <string name="act_waste_3">Municipal notice and fine</string>
+    <string name="act_waste_4">Container installation</string>
+    <string name="act_water_1">Physicochemical sampling</string>
+    <string name="act_water_2">Stormwater discharge inspection</string>
+    <string name="act_water_3">Preventive discharge closure</string>
+    <string name="act_water_4">Desilting and sanitation</string>
+    <string name="act_air_1">PM2.5 / PM10 particle measurement</string>
+    <string name="act_air_2">Industrial filter audit</string>
+    <string name="act_air_3">Halt open-air burning</string>
+    <string name="act_air_4">Environmental inspection report</string>
+
+    <string name="brig_waste_1">East Cleanup Crew</string>
+    <string name="brig_waste_2">North Environmental Brigade</string>
+    <string name="brig_waste_3">Municipal Inspector 04</string>
+    <string name="brig_water_1">Water Unit 02</string>
+    <string name="brig_water_2">Water Quality Lab</string>
+    <string name="brig_water_3">South Sanitation Brigade</string>
+    <string name="brig_air_1">Atmospheric Unit 01</string>
+    <string name="brig_air_2">North Industrial Inspection</string>
+    <string name="brig_air_3">Emission Control Brigade</string>
+
+    <string name="hotspot_cluster_desc">Concentration of incidents reported by citizens in this area.</string>
+    <string name="hotspot_citizen_desc">Citizen report registered at %1$s.</string>
+
+    <string name="pdf_title">EcoRescate · Executive Environmental Report</string>
+    <string name="pdf_subtitle">Generated by Authority Portal · %1$s</string>
+    <string name="pdf_indicators">Indicators Summary</string>
+    <string name="pdf_total_reports">• Total Reports: %1$d</string>
+    <string name="pdf_critical_pending">• Critical Pending: %1$d</string>
+    <string name="pdf_in_attention">• In Progress: %1$d</string>
+    <string name="pdf_resolved">• Resolved: %1$d</string>
+    <string name="pdf_orders_issued">• Inspection Orders Issued: %1$d</string>
+    <string name="pdf_recent_alerts">Recent Alerts</string>
+    <string name="pdf_no_reports">No citizen reports registered in the system.</string>
+    <string name="pdf_email_subject">EcoRescate Executive Report</string>
+    <string name="pdf_chooser_title">Export PDF report</string>
+</resources>
