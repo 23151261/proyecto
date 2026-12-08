@@ -47,7 +47,6 @@ fun RegistroScreen(navController: NavController) {
     val auth = FirebaseAuth.getInstance()
     val db = FirebaseFirestore.getInstance()
 
-    var esCiudadano by rememberSaveable { mutableStateOf(true) }
     var nombre by rememberSaveable { mutableStateOf("") }
     var correo by rememberSaveable { mutableStateOf("") }
     var telefono by rememberSaveable { mutableStateOf("") }
@@ -72,30 +71,6 @@ fun RegistroScreen(navController: NavController) {
         Text("Crea tu cuenta", fontSize = 28.sp, fontWeight = FontWeight.Bold)
 
         Spacer(modifier = Modifier.height(16.dp))
-
-        // Selector Ciudadano / Autoridad
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = { esCiudadano = true },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (esCiudadano) VerdeOscuro else Color.LightGray,
-                    contentColor = if (esCiudadano) Color.White else Color.DarkGray
-                )
-            ) { Text("Ciudadano") }
-
-            Button(
-                onClick = { esCiudadano = false },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (!esCiudadano) VerdeOscuro else Color.LightGray,
-                    contentColor = if (!esCiudadano) Color.White else Color.DarkGray
-                )
-            ) { Text("Autoridad") }
-        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -208,17 +183,22 @@ fun RegistroScreen(navController: NavController) {
                                         "correo" to correo.trim(),
                                         "telefono" to telefono.trim(),
                                         "barrio" to barrio.trim(),
-                                        "rol" to if (esCiudadano) "ciudadano" else "autoridad",
+                                        "rol" to "ciudadano",
                                         "ecoPuntos" to 0L,
                                         "nivel" to "Nivel 1: Voluntario",
                                         "fechaRegistro" to System.currentTimeMillis()
                                     )
                                     db.collection("users").document(uid).set(datos)
-                                        .addOnCompleteListener {
+                                        .addOnSuccessListener {
                                             cargando = false
                                             navController.navigate(Rutas.INICIO) {
                                                 popUpTo(0)
                                             }
+                                        }
+                                        .addOnFailureListener {
+                                            auth.signOut()
+                                            cargando = false
+                                            error = "La cuenta se creó, pero no se pudo guardar tu perfil. Intenta iniciar sesión más tarde."
                                         }
                                 } else {
                                     cargando = false

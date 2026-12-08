@@ -14,6 +14,7 @@ object Rutas {
     const val RECUPERAR = "recuperar"
     const val TERMINOS = "terminos"
     const val INICIO = "inicio"
+    const val AUTORIDAD = "autoridad"
     const val REPORTES = "reportes"
     const val PERFIL = "perfil"
     const val NUEVO_REPORTE = "nuevo_reporte"
@@ -35,6 +36,7 @@ fun AppNavigation() {
         composable(Rutas.RECUPERAR) { RecuperarScreen(navController) }
         composable(Rutas.TERMINOS) { TerminosScreen(navController) }
         composable(Rutas.INICIO) { InicioScreen(navController, appViewModel) }
+        composable(Rutas.AUTORIDAD) { AutoridadPendienteScreen(navController, appViewModel) }
         composable(Rutas.REPORTES) { ReportesScreen(navController, appViewModel) }
         composable(Rutas.PERFIL) { PerfilScreen(navController, appViewModel) }
         composable(Rutas.NUEVO_REPORTE) { NuevoReporteScreen(navController, appViewModel) }

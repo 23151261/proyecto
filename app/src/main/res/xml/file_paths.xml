@@ -3,6 +3,9 @@
     <cache-path
         name="report_images"
         path="report_photos/" />
+    <cache-path
+        name="admin_pdfs"
+        path="pdfs/" />
     <files-path
         name="saved_report_images"
         path="report_photos/" />

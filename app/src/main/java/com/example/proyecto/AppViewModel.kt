@@ -41,6 +41,25 @@ data class ReporteFirestore(
     val fotosBase64: List<String> = emptyList()
 )
 
+data class OrdenInspeccionFirestore(
+    val id: String = "",
+    val folio: String = "",
+    val reporteId: String = "",
+    val reporteTitulo: String = "",
+    val categoria: String = "",
+    val ubicacionTexto: String = "",
+    val latitud: Double = 21.8853,
+    val longitud: Double = -102.2916,
+    val responsable: String = "",
+    val fechaInspeccion: String = "",
+    val horaInspeccion: String = "",
+    val prioridad: String = "ALTA",
+    val acciones: List<String> = emptyList(),
+    val observaciones: String = "",
+    val estado: String = "PENDIENTE",
+    val timestamp: Long = 0L
+)
+
 data class UsuarioPerfilState(
     val uid: String = "",
     val nombre: String = "",
@@ -107,12 +126,16 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
     private val _totalVoluntarios = MutableStateFlow(0L)
     val totalVoluntarios: StateFlow<Long> = _totalVoluntarios.asStateFlow()
 
+    private val _ordenesInspeccion = MutableStateFlow<List<OrdenInspeccionFirestore>>(emptyList())
+    val ordenesInspeccion: StateFlow<List<OrdenInspeccionFirestore>> = _ordenesInspeccion.asStateFlow()
+
     private val _borrador = MutableStateFlow(cargarBorradorDesdeSavedState())
     val borrador: StateFlow<ReporteBorradorState> = _borrador.asStateFlow()
 
     private var userListener: ListenerRegistration? = null
     private var reportesListener: ListenerRegistration? = null
     private var usuariosCountListener: ListenerRegistration? = null
+    private var ordenesListener: ListenerRegistration? = null
 
     private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
@@ -122,6 +145,7 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
             detenerEscuchaFirebase()
             _perfil.value = UsuarioPerfilState(cargando = false)
             _reportes.value = emptyList()
+            _ordenesInspeccion.value = emptyList()
             _cargandoReportes.value = false
             _totalVoluntarios.value = 0L
         }
@@ -240,15 +264,46 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
                     _totalVoluntarios.value = snapshot.size().toLong()
                 }
             }
+
+        ordenesListener = db.collection("ordenes_inspeccion")
+            .orderBy("timestamp", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot != null) {
+                    val ordenes = snapshot.documents.map { doc ->
+                        val rawAcciones = doc.get("acciones") as? List<*>
+                        OrdenInspeccionFirestore(
+                            id = doc.id,
+                            folio = doc.getString("folio") ?: "ORD-${doc.id.take(5).uppercase()}",
+                            reporteId = doc.getString("reporteId") ?: "",
+                            reporteTitulo = doc.getString("reporteTitulo") ?: "Inspección ambiental",
+                            categoria = doc.getString("categoria") ?: "",
+                            ubicacionTexto = doc.getString("ubicacionTexto") ?: "",
+                            latitud = doc.getDouble("latitud") ?: 21.8853,
+                            longitud = doc.getDouble("longitud") ?: -102.2916,
+                            responsable = doc.getString("responsable") ?: "",
+                            fechaInspeccion = doc.getString("fechaInspeccion") ?: "",
+                            horaInspeccion = doc.getString("horaInspeccion") ?: "",
+                            prioridad = doc.getString("prioridad") ?: "ALTA",
+                            acciones = rawAcciones?.mapNotNull { it as? String } ?: emptyList(),
+                            observaciones = doc.getString("observaciones") ?: "",
+                            estado = doc.getString("estado") ?: "PENDIENTE",
+                            timestamp = doc.getLong("timestamp") ?: 0L
+                        )
+                    }
+                    _ordenesInspeccion.value = ordenes
+                }
+            }
     }
 
     private fun detenerEscuchaFirebase() {
         userListener?.remove()
         reportesListener?.remove()
         usuariosCountListener?.remove()
+        ordenesListener?.remove()
         userListener = null
         reportesListener = null
         usuariosCountListener = null
+        ordenesListener = null
     }
 
     fun seleccionarCategoria(id: String?, titulo: String) {
@@ -411,6 +466,72 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e ->
                 onError(e.localizedMessage ?: "No se pudo actualizar el perfil.")
+            }
+    }
+
+    fun actualizarEstadoReporte(
+        reporteId: String,
+        nuevoEstado: String,
+        onSuccess: () -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        if (reporteId.isBlank()) {
+            onError("Identificador de reporte inválido.")
+            return
+        }
+        db.collection("reportes").document(reporteId)
+            .update("estado", nuevoEstado.uppercase())
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { e ->
+                onError(e.localizedMessage ?: "No se pudo actualizar el estado del reporte.")
+            }
+    }
+
+    fun crearOrdenInspeccion(
+        folio: String,
+        reporteId: String,
+        reporteTitulo: String,
+        categoria: String,
+        ubicacionTexto: String,
+        latitud: Double,
+        longitud: Double,
+        responsable: String,
+        fechaInspeccion: String,
+        horaInspeccion: String,
+        prioridad: String,
+        acciones: List<String>,
+        observaciones: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val datos = hashMapOf(
+            "folio" to folio.trim(),
+            "reporteId" to reporteId,
+            "reporteTitulo" to reporteTitulo.trim(),
+            "categoria" to categoria.trim(),
+            "ubicacionTexto" to ubicacionTexto.trim(),
+            "latitud" to latitud,
+            "longitud" to longitud,
+            "responsable" to responsable.trim(),
+            "fechaInspeccion" to fechaInspeccion.trim(),
+            "horaInspeccion" to horaInspeccion.trim(),
+            "prioridad" to prioridad.uppercase(),
+            "acciones" to acciones,
+            "observaciones" to observaciones.trim(),
+            "estado" to "PENDIENTE",
+            "creadoPor" to (auth.currentUser?.uid ?: ""),
+            "timestamp" to System.currentTimeMillis()
+        )
+        db.collection("ordenes_inspeccion").add(datos)
+            .addOnSuccessListener {
+                if (reporteId.isNotBlank() && !reporteId.startsWith("demo_")) {
+                    db.collection("reportes").document(reporteId)
+                        .update("estado", "EN CURSO")
+                }
+                onSuccess()
+            }
+            .addOnFailureListener { e ->
+                onError(e.localizedMessage ?: "No se pudo emitir la orden de inspección.")
             }
     }
 
