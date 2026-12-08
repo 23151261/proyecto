@@ -53,7 +53,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,6 +72,7 @@ private val VerdeOscuro = Color(0xFF0B3D2E)
 
 @Composable
 fun LoginScreen(navController: NavController) {
+    val context = LocalContext.current
     val auth = FirebaseAuth.getInstance()
     val db = FirebaseFirestore.getInstance()
 
@@ -83,7 +86,7 @@ fun LoginScreen(navController: NavController) {
 
     val iniciarSesion: () -> Unit = {
         if (correo.isBlank() || contrasena.isBlank()) {
-            error = "Escribe tu correo y tu contraseña"
+            error = context.getString(R.string.login_err_empty)
         } else {
             cargando = true
             error = null
@@ -94,7 +97,7 @@ fun LoginScreen(navController: NavController) {
                         if (uid == null) {
                             auth.signOut()
                             cargando = false
-                            error = "No se pudo validar la cuenta. Intenta nuevamente."
+                            error = context.getString(R.string.login_err_validate)
                         } else {
                             db.collection("users").document(uid).get()
                                 .addOnSuccessListener { documento ->
@@ -104,13 +107,13 @@ fun LoginScreen(navController: NavController) {
 
                                     if (!documento.exists() || rolReal.isNullOrBlank()) {
                                         auth.signOut()
-                                        error = "La cuenta no tiene un perfil válido. Contacta al administrador."
+                                        error = context.getString(R.string.login_err_invalid_profile)
                                     } else if (rolReal != rolSolicitado) {
                                         auth.signOut()
                                         error = if (esCiudadano) {
-                                            "Esta cuenta no está registrada como ciudadano. Selecciona el acceso de autoridad."
+                                            context.getString(R.string.login_err_not_citizen)
                                         } else {
-                                            "Esta cuenta no está autorizada para ingresar al panel de autoridades."
+                                            context.getString(R.string.login_err_not_authority)
                                         }
                                     } else {
                                         val destino = if (rolReal == "autoridad") Rutas.AUTORIDAD else Rutas.INICIO
@@ -122,12 +125,12 @@ fun LoginScreen(navController: NavController) {
                                 .addOnFailureListener {
                                     auth.signOut()
                                     cargando = false
-                                    error = "No se pudo verificar el tipo de cuenta. Comprueba tu conexión e intenta de nuevo."
+                                    error = context.getString(R.string.login_err_verify_account)
                                 }
                         }
                     } else {
                         cargando = false
-                        error = "Correo o contraseña incorrectos"
+                        error = context.getString(R.string.login_err_wrong_credentials)
                     }
                 }
         }
@@ -162,9 +165,9 @@ fun LoginScreen(navController: NavController) {
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Bienvenido de nuevo", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.login_title), fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Text(
-            "Inicia sesión para continuar con tu impacto ambiental.",
+            stringResource(R.string.login_subtitle),
             fontSize = 14.sp,
             color = Color.Gray
         )
@@ -186,7 +189,7 @@ fun LoginScreen(navController: NavController) {
                     containerColor = if (esCiudadano) VerdeOscuro else Color.LightGray,
                     contentColor = if (esCiudadano) Color.White else Color.DarkGray
                 )
-            ) { Text("Ciudadano") }
+            ) { Text(stringResource(R.string.role_citizen)) }
 
             Button(
                 onClick = {
@@ -198,7 +201,7 @@ fun LoginScreen(navController: NavController) {
                     containerColor = if (!esCiudadano) VerdeOscuro else Color.LightGray,
                     contentColor = if (!esCiudadano) Color.White else Color.DarkGray
                 )
-            ) { Text("Autoridad") }
+            ) { Text(stringResource(R.string.role_authority)) }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -206,7 +209,7 @@ fun LoginScreen(navController: NavController) {
         OutlinedTextField(
             value = correo,
             onValueChange = { correo = it },
-            label = { Text("Correo electrónico") },
+            label = { Text(stringResource(R.string.login_email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth()
@@ -217,20 +220,23 @@ fun LoginScreen(navController: NavController) {
         OutlinedTextField(
             value = contrasena,
             onValueChange = { contrasena = it },
-            label = { Text("Contraseña") },
+            label = { Text(stringResource(R.string.login_password)) },
             singleLine = true,
             visualTransformation = if (verContrasena) VisualTransformation.None
             else PasswordVisualTransformation(),
             trailingIcon = {
                 TextButton(onClick = { verContrasena = !verContrasena }) {
-                    Text(if (verContrasena) "Ocultar" else "Mostrar", color = VerdeOscuro)
+                    Text(
+                        if (verContrasena) stringResource(R.string.login_hide) else stringResource(R.string.login_show),
+                        color = VerdeOscuro
+                    )
                 }
             },
             modifier = Modifier.fillMaxWidth()
         )
 
         TextButton(onClick = { navController.navigate(Rutas.RECUPERAR) }) {
-            Text("¿Olvidaste tu contraseña?", color = VerdeOscuro)
+            Text(stringResource(R.string.login_forgot), color = VerdeOscuro)
         }
 
         if (error != null) {
@@ -249,7 +255,7 @@ fun LoginScreen(navController: NavController) {
             if (cargando) {
                 CircularProgressIndicator(color = Color.White, modifier = Modifier.height(24.dp))
             } else {
-                Text("ENTRAR")
+                Text(stringResource(R.string.login_enter))
             }
         }
 
@@ -259,7 +265,7 @@ fun LoginScreen(navController: NavController) {
             onClick = { navController.navigate(Rutas.REGISTRO) },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("¿No tienes una cuenta? Crea una", color = VerdeOscuro)
+            Text(stringResource(R.string.login_no_account), color = VerdeOscuro)
         }
     }
 }
@@ -337,7 +343,7 @@ private fun PortalAutoridadesLogin(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver a acceso ciudadano",
+                            contentDescription = stringResource(R.string.auth_login_back_cd),
                             tint = Color(0xFF1F2937),
                             modifier = Modifier.size(20.dp)
                         )
@@ -381,7 +387,7 @@ private fun PortalAutoridadesLogin(
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
-                        text = "ACCESO RESTRINGIDO",
+                        text = stringResource(R.string.auth_login_badge),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
@@ -393,7 +399,7 @@ private fun PortalAutoridadesLogin(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Portal de Autoridades",
+                text = stringResource(R.string.auth_login_title),
                 fontFamily = FontFamily.Serif,
                 fontSize = 31.sp,
                 fontWeight = FontWeight.Bold,
@@ -404,7 +410,7 @@ private fun PortalAutoridadesLogin(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Inicie sesión para gestionar reportes ambientales y monitorear el impacto en su jurisdicción.",
+                text = stringResource(R.string.auth_login_subtitle),
                 fontSize = 14.sp,
                 color = Color(0xFF374151),
                 textAlign = TextAlign.Center,
@@ -428,7 +434,7 @@ private fun PortalAutoridadesLogin(
                         .padding(horizontal = 20.dp, vertical = 24.dp)
                 ) {
                     Text(
-                        text = "CORREO INSTITUCIONAL",
+                        text = stringResource(R.string.auth_login_email_label),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
@@ -442,7 +448,7 @@ private fun PortalAutoridadesLogin(
                         onValueChange = onCorreoChange,
                         placeholder = {
                             Text(
-                                "ejemplo@municipio.gov",
+                                stringResource(R.string.auth_login_email_placeholder),
                                 color = Color(0xFF6B7280),
                                 fontSize = 14.sp
                             )
@@ -477,14 +483,14 @@ private fun PortalAutoridadesLogin(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "CONTRASEÑA",
+                            text = stringResource(R.string.auth_login_password_label),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp,
                             color = Color(0xFF4B5563)
                         )
                         Text(
-                            text = "¿Olvidó su contraseña?",
+                            text = stringResource(R.string.auth_login_forgot),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF0D5C46),
@@ -512,7 +518,7 @@ private fun PortalAutoridadesLogin(
                             IconButton(onClick = onToggleVerContrasena) {
                                 Icon(
                                     imageVector = if (verContrasena) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (verContrasena) "Ocultar contraseña" else "Ver contraseña",
+                                    contentDescription = if (verContrasena) stringResource(R.string.auth_login_hide_pwd_cd) else stringResource(R.string.auth_login_show_pwd_cd),
                                     tint = Color(0xFF6B7280),
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -550,7 +556,7 @@ private fun PortalAutoridadesLogin(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Mantener sesión activa por 24 horas",
+                            text = stringResource(R.string.auth_login_keep_session),
                             fontSize = 13.sp,
                             color = Color(0xFF374151)
                         )
@@ -595,7 +601,7 @@ private fun PortalAutoridadesLogin(
                             )
                         } else {
                             Text(
-                                text = "INGRESAR AL DASHBOARD",
+                                text = stringResource(R.string.auth_login_submit),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.6.sp

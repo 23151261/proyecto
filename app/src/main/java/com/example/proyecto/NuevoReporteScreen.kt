@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,46 +80,44 @@ fun NuevoReporteScreen(
         .take(2)
         .joinToString("") { it.first().uppercase() }
 
-    val categorias = remember {
-        listOf(
-            CategoriaReporte(
-                id = "residuos",
-                titulo = "Residuos y contaminación",
-                descripcion = "Basurales a cielo abierto, falta de recolección o residuos peligrosos.",
-                etiqueta = "Frecuente",
-                icono = Icons.Default.Delete,
-                colorIcono = Color(0xFFD97706),
-                fondoIlustracion = Color(0xFFFEF3C7)
-            ),
-            CategoriaReporte(
-                id = "agua",
-                titulo = "Contaminación del agua",
-                descripcion = "Vertido de líquidos, agua estancada o fugas en vía pública.",
-                etiqueta = "Crítico",
-                icono = Icons.Default.WaterDrop,
-                colorIcono = Color(0xFF0284C7),
-                fondoIlustracion = Color(0xFFE0F2FE)
-            ),
-            CategoriaReporte(
-                id = "deforestacion",
-                titulo = "Deforestación y tala",
-                descripcion = "Tala indiscriminada de árboles o pérdida de espacios verdes.",
-                etiqueta = "Urgente",
-                icono = Icons.Default.Park,
-                colorIcono = Color(0xFF15803D),
-                fondoIlustracion = Color(0xFFDCFCE7)
-            ),
-            CategoriaReporte(
-                id = "aire",
-                titulo = "Calidad del aire",
-                descripcion = "Emisiones de humo industriales, quema de basura o olores fuertes.",
-                etiqueta = "Observación",
-                icono = Icons.Default.Air,
-                colorIcono = Color(0xFF4B5563),
-                fondoIlustracion = Color(0xFFF3F4F6)
-            )
+    val categorias = listOf(
+        CategoriaReporte(
+            id = "residuos",
+            titulo = stringResource(R.string.cat_waste),
+            descripcion = stringResource(R.string.cat_waste_desc),
+            etiqueta = stringResource(R.string.cat_waste_tag),
+            icono = Icons.Default.Delete,
+            colorIcono = Color(0xFFD97706),
+            fondoIlustracion = Color(0xFFFEF3C7)
+        ),
+        CategoriaReporte(
+            id = "agua",
+            titulo = stringResource(R.string.cat_water),
+            descripcion = stringResource(R.string.cat_water_desc),
+            etiqueta = stringResource(R.string.cat_water_tag),
+            icono = Icons.Default.WaterDrop,
+            colorIcono = Color(0xFF0284C7),
+            fondoIlustracion = Color(0xFFE0F2FE)
+        ),
+        CategoriaReporte(
+            id = "deforestacion",
+            titulo = stringResource(R.string.cat_deforestation),
+            descripcion = stringResource(R.string.cat_deforestation_desc),
+            etiqueta = stringResource(R.string.cat_deforestation_tag),
+            icono = Icons.Default.Park,
+            colorIcono = Color(0xFF15803D),
+            fondoIlustracion = Color(0xFFDCFCE7)
+        ),
+        CategoriaReporte(
+            id = "aire",
+            titulo = stringResource(R.string.cat_air),
+            descripcion = stringResource(R.string.cat_air_desc),
+            etiqueta = stringResource(R.string.cat_air_tag),
+            icono = Icons.Default.Air,
+            colorIcono = Color(0xFF4B5563),
+            fondoIlustracion = Color(0xFFF3F4F6)
         )
-    }
+    )
 
     Scaffold(
         containerColor = EcoFondoGris,
@@ -130,7 +129,7 @@ fun NuevoReporteScreen(
                 .padding(paddingValues)
         ) {
             EcoTopBar(
-                titulo = "Nuevo Reporte",
+                titulo = stringResource(R.string.new_report_title),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
@@ -177,7 +176,7 @@ fun NuevoReporteScreen(
                     Spacer(modifier = Modifier.width(16.dp))
 
                     Text(
-                        text = "Paso 1 de 3",
+                        text = stringResource(R.string.new_report_step_1),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = EcoVerdeOscuro
@@ -204,7 +203,7 @@ fun NuevoReporteScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Regresar",
+                            contentDescription = stringResource(R.string.action_return),
                             tint = Color(0xFF1F2937)
                         )
                     }
@@ -212,7 +211,7 @@ fun NuevoReporteScreen(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = "¿Qué está pasando?",
+                        text = stringResource(R.string.new_report_heading),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -220,7 +219,7 @@ fun NuevoReporteScreen(
                 }
 
                 Text(
-                    text = "Selecciona la categoría que mejor describa el problema ambiental para que podamos derivarlo a la autoridad correcta.",
+                    text = stringResource(R.string.new_report_desc),
                     fontSize = 13.sp,
                     color = Color.Gray,
                     lineHeight = 18.sp
@@ -232,7 +231,7 @@ fun NuevoReporteScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "CATEGORÍAS PRINCIPALES",
+                        text = stringResource(R.string.new_report_main_categories),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF6B7280)
@@ -244,13 +243,13 @@ fun NuevoReporteScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "Ayuda",
+                            contentDescription = stringResource(R.string.new_report_help),
                             tint = EcoVerdeOscuro,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Ayuda",
+                            text = stringResource(R.string.new_report_help),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = EcoVerdeOscuro
@@ -366,7 +365,7 @@ fun NuevoReporteScreen(
                         border = BorderStroke(1.dp, Color.LightGray),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.DarkGray)
                     ) {
-                        Text("Atrás", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.action_back), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
 
                     Button(
@@ -391,7 +390,7 @@ fun NuevoReporteScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            Text("Continuar", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.action_continue), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -410,21 +409,16 @@ fun NuevoReporteScreen(
     if (mostrarAyuda) {
         AlertDialog(
             onDismissRequest = { mostrarAyuda = false },
-            title = { Text("¿Cómo elegir una categoría?", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.new_report_help_title), fontWeight = FontWeight.Bold) },
             text = {
-                Text(
-                    "• Residuos: basura acumulada, escombro o desechos tóxicos.\n" +
-                        "• Agua: fugas, aguas negras o contaminación de arroyos.\n" +
-                        "• Deforestación: tala no autorizada o poda urgente.\n" +
-                        "• Aire: quema de residuos, humo industrial u olores."
-                )
+                Text(stringResource(R.string.new_report_help_body))
             },
             confirmButton = {
                 Button(
                     onClick = { mostrarAyuda = false },
                     colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
                 ) {
-                    Text("Entendido")
+                    Text(stringResource(R.string.action_understood))
                 }
             }
         )

@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -227,7 +228,7 @@ fun UbicacionReporteScreen(
                     appViewModel.actualizarUbicacionTexto(q)
                     Toast.makeText(
                         context,
-                        "No se encontró la dirección en el mapa; se usará como referencia",
+                        context.getString(R.string.location_toast_addr_fallback),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -245,7 +246,7 @@ fun UbicacionReporteScreen(
                 .padding(paddingValues)
         ) {
             EcoTopBar(
-                titulo = "Ubicación del Reporte",
+                titulo = stringResource(R.string.location_title),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
@@ -274,7 +275,7 @@ fun UbicacionReporteScreen(
                             shadowElevation = 4.dp
                         ) {
                             Text(
-                                text = "ARRASTRAR MAPA",
+                                text = stringResource(R.string.location_drag_map),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,
@@ -303,7 +304,7 @@ fun UbicacionReporteScreen(
                 OutlinedTextField(
                     value = busquedaTexto,
                     onValueChange = { busquedaTexto = it },
-                    placeholder = { Text("Buscar calle o colonia...", color = Color.Gray, fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.location_search_hint), color = Color.Gray, fontSize = 13.sp) },
                     trailingIcon = {
                         IconButton(onClick = ejecutarBusquedaDireccion) {
                             Icon(
@@ -352,7 +353,7 @@ fun UbicacionReporteScreen(
                                         appViewModel.actualizarUbicacion(punto.latitude, punto.longitude)
                                         Toast.makeText(
                                             context,
-                                            "Ubicación GPS actualizada",
+                                            context.getString(R.string.location_toast_gps_updated),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
@@ -364,7 +365,7 @@ fun UbicacionReporteScreen(
                                         )
                                         Toast.makeText(
                                             context,
-                                            "Centrado en Aguascalientes, México",
+                                            context.getString(R.string.location_toast_centered_ags),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -450,13 +451,13 @@ fun UbicacionReporteScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "UBICACIÓN SELECCIONADA",
+                                    text = stringResource(R.string.location_selected_label),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = EcoVerdeOscuro
                                 )
                                 Text(
-                                    text = if (permisosConcedidos) "GPS Activo" else "Mapa manual",
+                                    text = if (permisosConcedidos) stringResource(R.string.location_gps_active) else stringResource(R.string.location_manual_map),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF0284C7)
@@ -474,7 +475,7 @@ fun UbicacionReporteScreen(
                             )
 
                             Text(
-                                text = "Coordenadas: ${"%.6f".format(borrador.latitud)}, ${"%.6f".format(borrador.longitud)}",
+                                text = stringResource(R.string.location_coords, "%.6f".format(borrador.latitud), "%.6f".format(borrador.longitud)),
                                 fontSize = 11.sp,
                                 color = Color.Gray
                             )
@@ -510,7 +511,7 @@ fun UbicacionReporteScreen(
                             Spacer(modifier = Modifier.width(10.dp))
 
                             Text(
-                                text = "Mueve el mapa hasta centrar el marcador naranja sobre el problema ambiental.",
+                                text = stringResource(R.string.location_tip),
                                 fontSize = 12.sp,
                                 color = Color(0xFF92400E),
                                 lineHeight = 16.sp
@@ -539,7 +540,7 @@ fun UbicacionReporteScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Atrás", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.action_back), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -548,6 +549,7 @@ fun UbicacionReporteScreen(
                             onClick = {
                                 enviando = true
                                 appViewModel.enviarReporte(
+                                    context = context,
                                     onSuccess = {
                                         enviando = false
                                         reportConfirmado = true
@@ -575,7 +577,7 @@ fun UbicacionReporteScreen(
                                 )
                             } else {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Confirmar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.action_confirm), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Icon(
                                         imageVector = Icons.Default.Check,
@@ -593,9 +595,9 @@ fun UbicacionReporteScreen(
         if (reportConfirmado) {
             AlertDialog(
                 onDismissRequest = { },
-                title = { Text("¡Reporte Enviado con Éxito!", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.location_success_title), fontWeight = FontWeight.Bold) },
                 text = {
-                    Text("Tu reporte ha sido guardado en Firebase correctamente. ¡Ganaste +50 EcoPuntos!")
+                    Text(stringResource(R.string.location_success_body))
                 },
                 confirmButton = {
                     Button(
@@ -607,7 +609,7 @@ fun UbicacionReporteScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
                     ) {
-                        Text("Volver al Inicio")
+                        Text(stringResource(R.string.location_back_home))
                     }
                 }
             )

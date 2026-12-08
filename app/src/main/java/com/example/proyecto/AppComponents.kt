@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,13 +73,52 @@ fun obtenerEstiloCategoria(categoria: String): Triple<ImageVector, Color, Color>
     }
 }
 
+@Composable
 fun obtenerNombreCategoria(categoria: String): String {
     return when (categoria.lowercase()) {
-        "agua" -> "Contaminación del agua"
-        "residuos" -> "Residuos y contaminación"
-        "deforestacion" -> "Deforestación y tala"
-        "aire" -> "Calidad del aire"
-        else -> "Incidente ambiental"
+        "agua" -> stringResource(R.string.cat_water)
+        "residuos" -> stringResource(R.string.cat_waste)
+        "deforestacion" -> stringResource(R.string.cat_deforestation)
+        "aire" -> stringResource(R.string.cat_air)
+        else -> stringResource(R.string.cat_other)
+    }
+}
+
+@Composable
+fun obtenerEtiquetaEstado(estado: String): String {
+    return when (estado.uppercase()) {
+        "EN CURSO" -> stringResource(R.string.status_in_progress)
+        "RESUELTO" -> stringResource(R.string.status_resolved)
+        else -> stringResource(R.string.status_pending)
+    }
+}
+
+@Composable
+fun obtenerEtiquetaRol(rol: String): String {
+    return when (rol.lowercase()) {
+        "autoridad" -> stringResource(R.string.role_authority)
+        else -> stringResource(R.string.role_citizen)
+    }
+}
+
+@Composable
+fun obtenerEtiquetaPrioridad(prioridad: String): String {
+    return when (prioridad.uppercase()) {
+        "BAJA" -> stringResource(R.string.priority_low)
+        "MEDIA" -> stringResource(R.string.priority_medium)
+        "ALTA" -> stringResource(R.string.priority_high)
+        "CRÍTICA" -> stringResource(R.string.priority_critical)
+        else -> prioridad
+    }
+}
+
+@Composable
+fun obtenerEtiquetaPrioridadCorta(prioridad: String): String {
+    return when (prioridad.lowercase()) {
+        "alta" -> stringResource(R.string.priority_short_high)
+        "media" -> stringResource(R.string.priority_short_medium)
+        "baja" -> stringResource(R.string.priority_short_low)
+        else -> prioridad
     }
 }
 
@@ -122,8 +162,8 @@ fun EcoBottomNavBar(
             onClick = {
                 if (selectedIndex != 0) navegarTabPrincipal(navController, Rutas.INICIO)
             },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-            label = { Text("Inicio", fontSize = 11.sp) },
+            icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home)) },
+            label = { Text(stringResource(R.string.nav_home), fontSize = 11.sp) },
             colors = itemColors
         )
         NavigationBarItem(
@@ -131,8 +171,8 @@ fun EcoBottomNavBar(
             onClick = {
                 if (selectedIndex != 1) navegarTabPrincipal(navController, Rutas.MAPA_LOCAL)
             },
-            icon = { Icon(Icons.Default.Map, contentDescription = "Mapa") },
-            label = { Text("Mapa", fontSize = 11.sp) },
+            icon = { Icon(Icons.Default.Map, contentDescription = stringResource(R.string.nav_map)) },
+            label = { Text(stringResource(R.string.nav_map), fontSize = 11.sp) },
             colors = itemColors
         )
         NavigationBarItem(
@@ -140,8 +180,8 @@ fun EcoBottomNavBar(
             onClick = {
                 if (selectedIndex != 2) navegarTabPrincipal(navController, Rutas.REPORTES)
             },
-            icon = { Icon(Icons.Default.Description, contentDescription = "Reportes") },
-            label = { Text("Reportes", fontSize = 11.sp) },
+            icon = { Icon(Icons.Default.Description, contentDescription = stringResource(R.string.nav_reports)) },
+            label = { Text(stringResource(R.string.nav_reports), fontSize = 11.sp) },
             colors = itemColors
         )
         NavigationBarItem(
@@ -149,8 +189,8 @@ fun EcoBottomNavBar(
             onClick = {
                 if (selectedIndex != 3) navegarTabPrincipal(navController, Rutas.PERFIL)
             },
-            icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-            label = { Text("Perfil", fontSize = 11.sp) },
+            icon = { Icon(Icons.Default.Person, contentDescription = stringResource(R.string.nav_profile)) },
+            label = { Text(stringResource(R.string.nav_profile), fontSize = 11.sp) },
             colors = itemColors
         )
     }
@@ -189,7 +229,7 @@ fun EcoTopBar(
                 IconButton(onClick = { mostrarNotificaciones = true }) {
                     Icon(
                         imageVector = Icons.Default.Notifications,
-                        contentDescription = "Notificaciones",
+                        contentDescription = stringResource(R.string.cd_notifications),
                         tint = Color(0xFF374151)
                     )
                 }
@@ -222,7 +262,7 @@ fun EcoTopBar(
                     } else {
                         Icon(
                             imageVector = Icons.Default.Person,
-                            contentDescription = "Perfil",
+                            contentDescription = stringResource(R.string.cd_profile),
                             tint = EcoVerdeOscuro
                         )
                     }
@@ -234,13 +274,13 @@ fun EcoTopBar(
     if (mostrarNotificaciones) {
         AlertDialog(
             onDismissRequest = { mostrarNotificaciones = false },
-            title = { Text("Actividad Reciente", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.notif_title), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     if (reportesCount > 0) {
-                        "Tienes $reportesCount reportes activos en seguimiento dentro de la comunidad EcoRescate."
+                        stringResource(R.string.notif_active_reports, reportesCount)
                     } else {
-                        "No hay notificaciones nuevas por el momento."
+                        stringResource(R.string.notif_none)
                     }
                 )
             },
@@ -249,7 +289,7 @@ fun EcoTopBar(
                     onClick = { mostrarNotificaciones = false },
                     colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
                 ) {
-                    Text("Entendido")
+                    Text(stringResource(R.string.action_understood))
                 }
             }
         )
@@ -275,7 +315,7 @@ fun ReporteDetalleDialog(
                     color = estadoFondo
                 ) {
                     Text(
-                        text = reporte.estado.uppercase(),
+                        text = obtenerEtiquetaEstado(reporte.estado),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = estadoColor,
@@ -293,7 +333,7 @@ fun ReporteDetalleDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Categoría: ${obtenerNombreCategoria(reporte.categoria)}",
+                    text = stringResource(R.string.detail_category_prefix, obtenerNombreCategoria(reporte.categoria)),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = EcoVerdeOscuro
@@ -331,7 +371,7 @@ fun ReporteDetalleDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = reporte.fechaText,
+                        text = reporte.fechaText.ifBlank { stringResource(R.string.recent_label) },
                         fontSize = 12.sp,
                         color = Color.Gray
                     )
@@ -339,7 +379,7 @@ fun ReporteDetalleDialog(
 
                 if (reporte.autorNombre.isNotBlank()) {
                     Text(
-                        text = "Reportado por: ${reporte.autorNombre}",
+                        text = stringResource(R.string.detail_reported_by, reporte.autorNombre),
                         fontSize = 12.sp,
                         color = Color.Gray
                     )
@@ -347,7 +387,7 @@ fun ReporteDetalleDialog(
 
                 if (bitmaps.isNotEmpty()) {
                     Text(
-                        text = "Evidencia adjunta:",
+                        text = stringResource(R.string.detail_evidence_attached),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -356,7 +396,7 @@ fun ReporteDetalleDialog(
                         items(bitmaps) { bmp ->
                             Image(
                                 bitmap = bmp.asImageBitmap(),
-                                contentDescription = "Foto del reporte",
+                                contentDescription = stringResource(R.string.detail_report_photo_cd),
                                 modifier = Modifier
                                     .size(90.dp)
                                     .clip(RoundedCornerShape(10.dp)),
@@ -372,7 +412,7 @@ fun ReporteDetalleDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
             ) {
-                Text("Cerrar")
+                Text(stringResource(R.string.action_close))
             }
         }
     )

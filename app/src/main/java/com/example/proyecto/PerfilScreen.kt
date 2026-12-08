@@ -22,11 +22,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
@@ -57,7 +59,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -82,6 +86,9 @@ fun PerfilScreen(
     val misResueltos = remember(misReportes) {
         misReportes.count { it.estado.uppercase() == "RESUELTO" }
     }
+    val idiomaActual = remember { LanguageManager.getSavedLanguage(context) }
+    val nivelTexto = stringResource(nivelResId(perfil.ecoPuntos))
+    val rolTexto = obtenerEtiquetaRol(perfil.rol)
 
     val iniciales = perfil.nombre.trim()
         .split(" ")
@@ -102,7 +109,7 @@ fun PerfilScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             EcoTopBar(
-                titulo = "Mi Perfil",
+                titulo = stringResource(R.string.profile_title),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = {}
@@ -153,7 +160,7 @@ fun PerfilScreen(
                                     } else {
                                         Icon(
                                             imageVector = Icons.Default.Person,
-                                            contentDescription = "Perfil",
+                                            contentDescription = stringResource(R.string.cd_profile),
                                             tint = EcoVerdeOscuro,
                                             modifier = Modifier.size(38.dp)
                                         )
@@ -162,7 +169,7 @@ fun PerfilScreen(
                             }
 
                             Text(
-                                text = perfil.nombre.ifBlank { "Usuario" },
+                                text = perfil.nombre.ifBlank { stringResource(R.string.user_default_name) },
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF111827)
@@ -173,7 +180,7 @@ fun PerfilScreen(
                                 color = Color(0xFFECFDF5)
                             ) {
                                 Text(
-                                    text = "${perfil.rol.replaceFirstChar { it.uppercase() }} • ${perfil.nivel}",
+                                    text = "$rolTexto • $nivelTexto",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = EcoVerdeOscuro,
@@ -193,7 +200,7 @@ fun PerfilScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Editar perfil", color = EcoVerdeOscuro, fontSize = 13.sp)
+                                Text(stringResource(R.string.profile_edit), color = EcoVerdeOscuro, fontSize = 13.sp)
                             }
                         }
                     }
@@ -207,19 +214,19 @@ fun PerfilScreen(
                             modifier = Modifier.weight(1f),
                             icono = Icons.Default.Eco,
                             valor = "%,d".format(perfil.ecoPuntos),
-                            etiqueta = "EcoPuntos"
+                            etiqueta = stringResource(R.string.profile_ecopoints)
                         )
                         PerfilStatCard(
                             modifier = Modifier.weight(1f),
                             icono = Icons.Default.Description,
                             valor = "${misReportes.size}",
-                            etiqueta = "Mis Reportes"
+                            etiqueta = stringResource(R.string.profile_my_reports)
                         )
                         PerfilStatCard(
                             modifier = Modifier.weight(1f),
                             icono = Icons.Default.CheckCircle,
                             valor = "$misResueltos",
-                            etiqueta = "Resueltos"
+                            etiqueta = stringResource(R.string.profile_resolved)
                         )
                     }
 
@@ -240,13 +247,13 @@ fun PerfilScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = perfil.nivel,
+                                    text = nivelTexto,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
                                 Text(
-                                    text = "${perfil.ecoPuntos} / $objetivo pts",
+                                    text = stringResource(R.string.profile_pts_progress, perfil.ecoPuntos, objetivo),
                                     color = Color(0xFFA7F3D0),
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 12.sp
@@ -276,34 +283,129 @@ fun PerfilScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
-                                text = "DATOS DE LA CUENTA (FIREBASE)",
+                                text = stringResource(R.string.profile_account_data),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF6B7280)
                             )
                             FilaDatoPerfil(
                                 icono = Icons.Default.Email,
-                                etiqueta = "Correo",
-                                valor = perfil.correo.ifBlank { "No registrado" }
+                                etiqueta = stringResource(R.string.profile_email),
+                                valor = perfil.correo.ifBlank { stringResource(R.string.profile_not_registered) }
                             )
                             HorizontalDivider(color = Color(0xFFF3F4F6))
                             FilaDatoPerfil(
                                 icono = Icons.Default.Phone,
-                                etiqueta = "Teléfono",
-                                valor = perfil.telefono.ifBlank { "Sin teléfono registrado" }
+                                etiqueta = stringResource(R.string.profile_phone),
+                                valor = perfil.telefono.ifBlank { stringResource(R.string.profile_no_phone) }
                             )
                             HorizontalDivider(color = Color(0xFFF3F4F6))
                             FilaDatoPerfil(
                                 icono = Icons.Default.LocationCity,
-                                etiqueta = "Barrio / Zona",
-                                valor = perfil.barrio.ifBlank { "Sin zona registrada" }
+                                etiqueta = stringResource(R.string.profile_neighborhood),
+                                valor = perfil.barrio.ifBlank { stringResource(R.string.profile_no_zone) }
                             )
                             HorizontalDivider(color = Color(0xFFF3F4F6))
                             FilaDatoPerfil(
                                 icono = Icons.Default.Badge,
-                                etiqueta = "Tipo de cuenta",
-                                valor = perfil.rol.replaceFirstChar { it.uppercase() }
+                                etiqueta = stringResource(R.string.profile_account_type),
+                                valor = rolTexto
                             )
+                        }
+                    }
+
+                    // Configuración de perfil (Idioma: Español, English, 日本語)
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Color(0xFFE5E7EB))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.profile_settings_section),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF6B7280)
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Language,
+                                    contentDescription = null,
+                                    tint = EcoVerdeOscuro,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.profile_language_label),
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF111827)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.profile_language_desc),
+                                        fontSize = 11.sp,
+                                        color = Color.Gray
+                                    )
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                AppLanguage.entries.forEach { lang ->
+                                    val selected = lang == idiomaActual
+                                    Surface(
+                                        onClick = {
+                                            if (!selected) {
+                                                LanguageManager.applyLanguageAndRecreate(context, lang)
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (selected) EcoVerdeOscuro else Color(0xFFF9FAFB),
+                                        border = BorderStroke(
+                                            width = 1.dp,
+                                            color = if (selected) EcoVerdeOscuro else Color(0xFFE5E7EB)
+                                        ),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (selected) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Check,
+                                                    contentDescription = null,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                            }
+                                            Text(
+                                                text = lang.nativeLabel,
+                                                fontSize = 12.sp,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (selected) Color.White else Color(0xFF374151),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -324,13 +426,13 @@ fun PerfilScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "MIS REPORTES (${misReportes.size})",
+                                    text = stringResource(R.string.profile_my_reports_header, misReportes.size),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF6B7280)
                                 )
                                 Text(
-                                    text = "+ Nuevo",
+                                    text = stringResource(R.string.profile_new_plus),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = EcoVerdeOscuro,
@@ -342,7 +444,7 @@ fun PerfilScreen(
 
                             if (misReportes.isEmpty()) {
                                 Text(
-                                    text = "Aún no has enviado reportes con esta cuenta.",
+                                    text = stringResource(R.string.profile_no_reports),
                                     fontSize = 13.sp,
                                     color = Color.Gray
                                 )
@@ -384,7 +486,7 @@ fun PerfilScreen(
                                                     color = Color(0xFF111827)
                                                 )
                                                 Text(
-                                                    text = rep.fechaText,
+                                                    text = rep.fechaText.ifBlank { stringResource(R.string.recent_label) },
                                                     fontSize = 11.sp,
                                                     color = Color.Gray
                                                 )
@@ -395,7 +497,7 @@ fun PerfilScreen(
                                             color = estadoFondo
                                         ) {
                                             Text(
-                                                text = rep.estado.uppercase(),
+                                                text = obtenerEtiquetaEstado(rep.estado),
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = estadoColor,
@@ -420,11 +522,11 @@ fun PerfilScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = "Cerrar sesión",
+                            contentDescription = stringResource(R.string.action_logout),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Cerrar sesión", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.action_logout), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -437,29 +539,30 @@ fun PerfilScreen(
         var barrioEdit by remember(perfil.barrio) { mutableStateOf(perfil.barrio) }
         var guardando by remember { mutableStateOf(false) }
 
+        val profileUpdatedMsg = stringResource(R.string.profile_updated_toast)
         AlertDialog(
             onDismissRequest = { if (!guardando) mostrarEditarDialog = false },
-            title = { Text("Editar Perfil", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.profile_edit_dialog_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = nombreEdit,
                         onValueChange = { nombreEdit = it },
-                        label = { Text("Nombre completo") },
+                        label = { Text(stringResource(R.string.reg_full_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = telefonoEdit,
                         onValueChange = { telefonoEdit = it },
-                        label = { Text("Teléfono") },
+                        label = { Text(stringResource(R.string.profile_phone)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = barrioEdit,
                         onValueChange = { barrioEdit = it },
-                        label = { Text("Barrio / Zona") },
+                        label = { Text(stringResource(R.string.profile_neighborhood)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -471,13 +574,14 @@ fun PerfilScreen(
                     onClick = {
                         guardando = true
                         appViewModel.actualizarPerfil(
+                            context = context,
                             nombre = nombreEdit,
                             telefono = telefonoEdit,
                             barrio = barrioEdit,
                             onSuccess = {
                                 guardando = false
                                 mostrarEditarDialog = false
-                                Toast.makeText(context, "Perfil actualizado", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, profileUpdatedMsg, Toast.LENGTH_SHORT).show()
                             },
                             onError = { err ->
                                 guardando = false
@@ -487,7 +591,7 @@ fun PerfilScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = EcoVerdeOscuro)
                 ) {
-                    Text(if (guardando) "Guardando..." else "Guardar")
+                    Text(if (guardando) stringResource(R.string.action_saving) else stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
@@ -495,7 +599,7 @@ fun PerfilScreen(
                     enabled = !guardando,
                     onClick = { mostrarEditarDialog = false }
                 ) {
-                    Text("Cancelar", color = Color.Gray)
+                    Text(stringResource(R.string.action_cancel), color = Color.Gray)
                 }
             }
         )
@@ -504,8 +608,8 @@ fun PerfilScreen(
     if (mostrarConfirmarSalida) {
         AlertDialog(
             onDismissRequest = { mostrarConfirmarSalida = false },
-            title = { Text("Cerrar sesión", fontWeight = FontWeight.Bold) },
-            text = { Text("¿Deseas cerrar tu sesión actual?") },
+            title = { Text(stringResource(R.string.profile_logout_dialog_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.profile_logout_dialog_msg)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -517,12 +621,12 @@ fun PerfilScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
                 ) {
-                    Text("Salir")
+                    Text(stringResource(R.string.action_exit))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { mostrarConfirmarSalida = false }) {
-                    Text("Cancelar", color = Color.Gray)
+                    Text(stringResource(R.string.action_cancel), color = Color.Gray)
                 }
             }
         )

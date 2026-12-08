@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -94,6 +95,17 @@ fun calcularNivel(ecoPuntos: Long): String {
     }
 }
 
+@StringRes
+fun nivelResId(ecoPuntos: Long): Int {
+    return when {
+        ecoPuntos >= 1500 -> R.string.level_5
+        ecoPuntos >= 1000 -> R.string.level_4
+        ecoPuntos >= 500 -> R.string.level_3
+        ecoPuntos >= 200 -> R.string.level_2
+        else -> R.string.level_1
+    }
+}
+
 fun proximoUmbralNivel(ecoPuntos: Long): Long {
     return when {
         ecoPuntos >= 1500 -> 3000L
@@ -105,8 +117,8 @@ fun proximoUmbralNivel(ecoPuntos: Long): Long {
 }
 
 fun formatearFechaCorta(timestamp: Long): String {
-    if (timestamp <= 0L) return "Reciente"
-    val sdf = SimpleDateFormat("dd MMM, HH:mm", Locale.forLanguageTag("es-MX"))
+    if (timestamp <= 0L) return ""
+    val sdf = SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault())
     return sdf.format(Date(timestamp))
 }
 
@@ -376,22 +388,25 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
     }
 
     fun enviarReporte(
+        context: Context,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
         val currentUser = auth.currentUser
         if (currentUser == null) {
-            onError("Tu sesión expiró. Inicia sesión nuevamente.")
+            onError(context.getString(R.string.vm_err_session_expired))
             return
         }
 
         val draft = _borrador.value
         val categoriaFinal = draft.categoriaId ?: "residuos"
         val tituloFinal = draft.titulo.trim().ifBlank {
-            draft.categoriaTitulo.replaceFirstChar { it.uppercase() }.ifBlank { "Reporte Ambiental" }
+            draft.categoriaTitulo.replaceFirstChar { it.uppercase() }.ifBlank {
+                context.getString(R.string.vm_default_report_title)
+            }
         }
         val descripcionFinal = draft.descripcion.trim().ifBlank {
-            "Incidente ambiental reportado en ${draft.ubicacionTexto}."
+            context.getString(R.string.vm_default_incident_desc, draft.ubicacionTexto)
         }
         val ubicacionFinal = draft.ubicacionTexto.trim().ifBlank {
             "${"%.5f".format(draft.latitud)}, ${"%.5f".format(draft.longitud)}"
@@ -404,7 +419,8 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
 
         val ahora = System.currentTimeMillis()
         val nombreAutor = _perfil.value.nombre.ifBlank {
-            currentUser.displayName ?: currentUser.email?.substringBefore("@") ?: "Usuario"
+            currentUser.displayName ?: currentUser.email?.substringBefore("@")
+            ?: context.getString(R.string.user_default_name)
         }
 
         val nuevoReporteData = hashMapOf(
@@ -439,11 +455,12 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
                 onSuccess()
             }
             .addOnFailureListener { e ->
-                onError(e.localizedMessage ?: "No se pudo guardar el reporte. Intenta de nuevo.")
+                onError(e.localizedMessage ?: context.getString(R.string.vm_err_save_report))
             }
     }
 
     fun actualizarPerfil(
+        context: Context,
         nombre: String,
         telefono: String,
         barrio: String,
@@ -452,7 +469,7 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
     ) {
         val currentUser = auth.currentUser
         if (currentUser == null) {
-            onError("No hay sesión activa.")
+            onError(context.getString(R.string.vm_err_no_session))
             return
         }
         val datos = hashMapOf(
@@ -465,29 +482,31 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
             .set(datos, SetOptions.merge())
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e ->
-                onError(e.localizedMessage ?: "No se pudo actualizar el perfil.")
+                onError(e.localizedMessage ?: context.getString(R.string.vm_err_update_profile))
             }
     }
 
     fun actualizarEstadoReporte(
+        context: Context,
         reporteId: String,
         nuevoEstado: String,
         onSuccess: () -> Unit = {},
         onError: (String) -> Unit = {}
     ) {
         if (reporteId.isBlank()) {
-            onError("Identificador de reporte inválido.")
+            onError(context.getString(R.string.vm_err_invalid_report_id))
             return
         }
         db.collection("reportes").document(reporteId)
             .update("estado", nuevoEstado.uppercase())
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e ->
-                onError(e.localizedMessage ?: "No se pudo actualizar el estado del reporte.")
+                onError(e.localizedMessage ?: context.getString(R.string.vm_err_update_status))
             }
     }
 
     fun crearOrdenInspeccion(
+        context: Context,
         folio: String,
         reporteId: String,
         reporteTitulo: String,
@@ -531,7 +550,7 @@ class AppViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel()
                 onSuccess()
             }
             .addOnFailureListener { e ->
-                onError(e.localizedMessage ?: "No se pudo emitir la orden de inspección.")
+                onError(e.localizedMessage ?: context.getString(R.string.vm_err_create_order))
             }
     }
 

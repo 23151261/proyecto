@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
@@ -23,13 +24,13 @@ enum class AdminScreenRoute {
 }
 
 enum class CategoriaEspacial(
-    val tituloTab: String,
-    val tituloAnalisis: String,
-    val etiquetaMapa: String
+    @StringRes val tituloTabRes: Int,
+    @StringRes val tituloAnalisisRes: Int,
+    @StringRes val etiquetaMapaRes: Int
 ) {
-    RESIDUOS("Residuos", "Residuos Sólidos", "RESIDUOS"),
-    AGUA("Agua", "Calidad del Agua", "AGUA"),
-    AIRE("Aire", "Calidad del Aire", "AIRE")
+    RESIDUOS(R.string.esp_waste_tab, R.string.esp_waste_analysis, R.string.esp_waste_map),
+    AGUA(R.string.esp_water_tab, R.string.esp_water_analysis, R.string.esp_water_map),
+    AIRE(R.string.esp_air_tab, R.string.esp_air_analysis, R.string.esp_air_map)
 }
 
 data class PuntoCalienteItem(
@@ -77,18 +78,19 @@ fun categoriaEspacialDeReporte(categoria: String): CategoriaEspacial {
     }
 }
 
-fun etiquetaCortaCategoria(categoria: String): String {
+fun etiquetaCortaCategoria(context: Context, categoria: String): String {
     return when (categoria.lowercase()) {
-        "agua" -> "Calidad del Agua"
-        "aire" -> "Contaminación Aire"
-        "residuos" -> "Residuos Sólidos"
-        "deforestacion" -> "Tala y Deforestación"
-        "ruido" -> "Contaminación Acústica"
-        else -> categoria.replaceFirstChar { it.uppercase() }.ifBlank { "Incidente Ambiental" }
+        "agua" -> context.getString(R.string.cat_short_water)
+        "aire" -> context.getString(R.string.cat_short_air)
+        "residuos" -> context.getString(R.string.cat_short_waste)
+        "deforestacion" -> context.getString(R.string.cat_short_deforestation)
+        "ruido" -> context.getString(R.string.cat_short_noise)
+        else -> categoria.replaceFirstChar { it.uppercase() }.ifBlank { context.getString(R.string.cat_other) }
     }
 }
 
 fun obtenerPuntosCalientesParaCategoria(
+    context: Context,
     categoria: CategoriaEspacial,
     reportes: List<ReporteFirestore>
 ): List<PuntoCalienteItem> {
@@ -113,11 +115,7 @@ fun obtenerPuntosCalientesParaCategoria(
                 id = primero.id,
                 titulo = primero.titulo.ifBlank { zona },
                 categoriaEspacial = categoria,
-                categoriaEtiqueta = when (categoria) {
-                    CategoriaEspacial.RESIDUOS -> "RESIDUOS SÓLIDOS"
-                    CategoriaEspacial.AGUA -> "CONTAMINACIÓN HÍDRICA"
-                    CategoriaEspacial.AIRE -> "CALIDAD DEL AIRE"
-                },
+                categoriaEtiqueta = context.getString(categoria.etiquetaMapaRes),
                 prioridad = prioridad,
                 reportesCount = lista.size,
                 tendenciaText = tendenciaPct,
@@ -126,7 +124,7 @@ fun obtenerPuntosCalientesParaCategoria(
                 longitud = primero.longitud,
                 ubicacionTexto = primero.ubicacionTexto.ifBlank { "Aguascalientes, Ags." },
                 descripcion = primero.descripcion.ifBlank {
-                    "Concentración de incidentes reportados por ciudadanos en esta zona."
+                    context.getString(R.string.hotspot_cluster_desc)
                 },
                 estado = primero.estado,
                 fechaText = primero.fechaText,
@@ -134,7 +132,7 @@ fun obtenerPuntosCalientesParaCategoria(
             )
         }
 
-    val referencia = puntosReferenciaPorCategoria(categoria)
+    val referencia = puntosReferenciaPorCategoria(context, categoria)
     return if (reales.isNotEmpty()) {
         (reales + referencia.filter { ref -> reales.none { it.titulo.equals(ref.titulo, true) } }).take(5)
     } else {
@@ -142,7 +140,7 @@ fun obtenerPuntosCalientesParaCategoria(
     }
 }
 
-fun puntoCalienteDesdeReporte(reporte: ReporteFirestore): PuntoCalienteItem {
+fun puntoCalienteDesdeReporte(context: Context, reporte: ReporteFirestore): PuntoCalienteItem {
     val cat = categoriaEspacialDeReporte(reporte.categoria)
     val prioridad = when {
         reporte.estado.equals("PENDIENTE", true) -> "Alta"
@@ -153,11 +151,7 @@ fun puntoCalienteDesdeReporte(reporte: ReporteFirestore): PuntoCalienteItem {
         id = reporte.id,
         titulo = reporte.titulo,
         categoriaEspacial = cat,
-        categoriaEtiqueta = when (cat) {
-            CategoriaEspacial.RESIDUOS -> "RESIDUOS SÓLIDOS"
-            CategoriaEspacial.AGUA -> "CONTAMINACIÓN HÍDRICA"
-            CategoriaEspacial.AIRE -> "CALIDAD DEL AIRE"
-        },
+        categoriaEtiqueta = context.getString(cat.etiquetaMapaRes),
         prioridad = prioridad,
         reportesCount = 1,
         tendenciaText = if (prioridad == "Alta") "+12%" else "-5%",
@@ -166,7 +160,7 @@ fun puntoCalienteDesdeReporte(reporte: ReporteFirestore): PuntoCalienteItem {
         longitud = reporte.longitud,
         ubicacionTexto = reporte.ubicacionTexto.ifBlank { "Aguascalientes, Ags." },
         descripcion = reporte.descripcion.ifBlank {
-            "Reporte ciudadano registrado en ${reporte.ubicacionTexto}."
+            context.getString(R.string.hotspot_citizen_desc, reporte.ubicacionTexto)
         },
         estado = reporte.estado,
         fechaText = reporte.fechaText,
@@ -174,14 +168,14 @@ fun puntoCalienteDesdeReporte(reporte: ReporteFirestore): PuntoCalienteItem {
     )
 }
 
-private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<PuntoCalienteItem> {
+private fun puntosReferenciaPorCategoria(context: Context, categoria: CategoriaEspacial): List<PuntoCalienteItem> {
     return when (categoria) {
         CategoriaEspacial.RESIDUOS -> listOf(
             PuntoCalienteItem(
                 id = "demo_res_cedazo",
                 titulo = "Parque Cedazo",
                 categoriaEspacial = CategoriaEspacial.RESIDUOS,
-                categoriaEtiqueta = "RESIDUOS SÓLIDOS",
+                categoriaEtiqueta = context.getString(R.string.esp_waste_map),
                 prioridad = "Alta",
                 reportesCount = 42,
                 tendenciaText = "+12%",
@@ -191,13 +185,13 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Av. Aguascalientes Oriente, Sector Sur-Oriente",
                 descripcion = "Acumulación recurrente de residuos sólidos urbanos y escombro en el perímetro de acceso oriente del parque.",
                 estado = "PENDIENTE",
-                fechaText = "Actualizado hoy"
+                fechaText = context.getString(R.string.recent_label)
             ),
             PuntoCalienteItem(
                 id = "demo_res_heroes",
                 titulo = "Parque Héroes",
                 categoriaEspacial = CategoriaEspacial.RESIDUOS,
-                categoriaEtiqueta = "CONTAMINACIÓN HÍDRICA",
+                categoriaEtiqueta = context.getString(R.string.esp_water_map),
                 prioridad = "Media",
                 reportesCount = 28,
                 tendenciaText = "-5%",
@@ -207,13 +201,13 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Col. Héroes, Zona Centro-Oriente",
                 descripcion = "Presencia de desechos plásticos y obstrucción parcial en alcantarillado pluvial tras lluvias recientes.",
                 estado = "EN CURSO",
-                fechaText = "Hace 3 horas"
+                fechaText = context.getString(R.string.recent_label)
             ),
             PuntoCalienteItem(
                 id = "demo_res_industrial",
                 titulo = "Zona Industrial Norte",
                 categoriaEspacial = CategoriaEspacial.RESIDUOS,
-                categoriaEtiqueta = "CALIDAD DEL AIRE",
+                categoriaEtiqueta = context.getString(R.string.esp_air_map),
                 prioridad = "Alta",
                 reportesCount = 56,
                 tendenciaText = "+8%",
@@ -223,7 +217,7 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Corredor Industrial Norte, Carretera 45",
                 descripcion = "Incremento atípico de reportes por quema de embalajes y disposición irregular en lotes baldíos.",
                 estado = "PENDIENTE",
-                fechaText = "Hace 1 hora"
+                fechaText = context.getString(R.string.recent_label)
             )
         )
 
@@ -232,7 +226,7 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 id = "demo_agua_heroes",
                 titulo = "Parque Héroes",
                 categoriaEspacial = CategoriaEspacial.AGUA,
-                categoriaEtiqueta = "CONTAMINACIÓN HÍDRICA",
+                categoriaEtiqueta = context.getString(R.string.esp_water_map),
                 prioridad = "Alta",
                 reportesCount = 34,
                 tendenciaText = "+14%",
@@ -242,13 +236,13 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Canal y Parque Héroes, Ribera Oriente",
                 descripcion = "Reportes ciudadanos de turbidez, espuma superficial y olores en escurrimientos del canal cercano.",
                 estado = "PENDIENTE",
-                fechaText = "Hace 45 min"
+                fechaText = context.getString(R.string.recent_label)
             ),
             PuntoCalienteItem(
                 id = "demo_agua_sanpedro",
                 titulo = "Ribera Sur · Río San Pedro",
                 categoriaEspacial = CategoriaEspacial.AGUA,
-                categoriaEtiqueta = "CONTAMINACIÓN HÍDRICA",
+                categoriaEtiqueta = context.getString(R.string.esp_water_map),
                 prioridad = "Alta",
                 reportesCount = 47,
                 tendenciaText = "+9%",
@@ -258,13 +252,13 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Cauce Río San Pedro, Sector Sur",
                 descripcion = "Detección de descargas irregulares en margen sur y acumulación de sedimentos que reducen la oxigenación.",
                 estado = "PENDIENTE",
-                fechaText = "Hoy, 10:20"
+                fechaText = context.getString(R.string.recent_label)
             ),
             PuntoCalienteItem(
                 id = "demo_agua_gringos",
                 titulo = "Presa Los Gringos",
                 categoriaEspacial = CategoriaEspacial.AGUA,
-                categoriaEtiqueta = "CALIDAD DEL AGUA",
+                categoriaEtiqueta = context.getString(R.string.esp_water_analysis),
                 prioridad = "Media",
                 reportesCount = 19,
                 tendenciaText = "-6%",
@@ -274,7 +268,7 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Parque El Cedazo / Presa Los Gringos",
                 descripcion = "Monitoreo preventivo por proliferación de lirio acuático y residuos arrastrados hacia la compuerta.",
                 estado = "EN CURSO",
-                fechaText = "Ayer"
+                fechaText = context.getString(R.string.recent_label)
             )
         )
 
@@ -283,7 +277,7 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 id = "demo_aire_industrial",
                 titulo = "Zona Industrial Norte",
                 categoriaEspacial = CategoriaEspacial.AIRE,
-                categoriaEtiqueta = "CALIDAD DEL AIRE",
+                categoriaEtiqueta = context.getString(R.string.esp_air_map),
                 prioridad = "Alta",
                 reportesCount = 56,
                 tendenciaText = "+15%",
@@ -293,13 +287,13 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Parque Industrial del Valle, Norte",
                 descripcion = "Concentración elevada de material particulado PM10 y columnas visibles de humo en horario matutino.",
                 estado = "PENDIENTE",
-                fechaText = "Hace 30 min"
+                fechaText = context.getString(R.string.recent_label)
             ),
             PuntoCalienteItem(
                 id = "demo_aire_centro",
                 titulo = "Corredor Av. López Mateos",
                 categoriaEspacial = CategoriaEspacial.AIRE,
-                categoriaEtiqueta = "EMISIONES VEHICULARES",
+                categoriaEtiqueta = context.getString(R.string.esp_air_map),
                 prioridad = "Media",
                 reportesCount = 31,
                 tendenciaText = "+4%",
@@ -309,13 +303,13 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Zona Centro, Av. Adolfo López Mateos",
                 descripcion = "Congestionamiento vehicular continuo con picos de CO2 y ozono entre las 13:00 y 18:00 horas.",
                 estado = "EN CURSO",
-                fechaText = "Hoy, 14:15"
+                fechaText = context.getString(R.string.recent_label)
             ),
             PuntoCalienteItem(
                 id = "demo_aire_oriente",
                 titulo = "Línea Verde Oriente",
                 categoriaEspacial = CategoriaEspacial.AIRE,
-                categoriaEtiqueta = "QUEMA A CIELO ABIERTO",
+                categoriaEtiqueta = context.getString(R.string.esp_air_map),
                 prioridad = "Alta",
                 reportesCount = 24,
                 tendenciaText = "-3%",
@@ -325,59 +319,56 @@ private fun puntosReferenciaPorCategoria(categoria: CategoriaEspacial): List<Pun
                 ubicacionTexto = "Vistas de Oriente / Línea Verde",
                 descripcion = "Incidentes intermitentes de quema de pastizal y residuos en terrenos periféricos.",
                 estado = "PENDIENTE",
-                fechaText = "Ayer"
+                fechaText = context.getString(R.string.recent_label)
             )
         )
     }
 }
 
-fun indicadoresPorCategoriaEspacial(categoria: CategoriaEspacial): List<IndicadorCategoriaItem> {
+fun indicadoresPorCategoriaEspacial(context: Context, categoria: CategoriaEspacial): List<IndicadorCategoriaItem> {
     return when (categoria) {
         CategoriaEspacial.RESIDUOS -> listOf(
-            IndicadorCategoriaItem("Recolección", 84, 0xFF0B3D2E),
-            IndicadorCategoriaItem("Pureza Agua", 62, 0xFF0C4A6E, esAgua = true)
+            IndicadorCategoriaItem(context.getString(R.string.ind_collection), 84, 0xFF0B3D2E),
+            IndicadorCategoriaItem(context.getString(R.string.ind_water_purity), 62, 0xFF0C4A6E, esAgua = true)
         )
         CategoriaEspacial.AGUA -> listOf(
-            IndicadorCategoriaItem("Pureza Agua", 62, 0xFF0C4A6E, esAgua = true),
-            IndicadorCategoriaItem("Drenaje Pluvial", 78, 0xFF0B3D2E, esAgua = true)
+            IndicadorCategoriaItem(context.getString(R.string.ind_water_purity), 62, 0xFF0C4A6E, esAgua = true),
+            IndicadorCategoriaItem(context.getString(R.string.ind_storm_drain), 78, 0xFF0B3D2E, esAgua = true)
         )
         CategoriaEspacial.AIRE -> listOf(
-            IndicadorCategoriaItem("Aire Limpio", 71, 0xFF0B3D2E, esAire = true),
-            IndicadorCategoriaItem("Control Emisiones", 65, 0xFF0C4A6E, esAire = true)
+            IndicadorCategoriaItem(context.getString(R.string.ind_clean_air), 71, 0xFF0B3D2E, esAire = true),
+            IndicadorCategoriaItem(context.getString(R.string.ind_emission_ctrl), 65, 0xFF0C4A6E, esAire = true)
         )
     }
 }
 
-fun recomendacionPorCategoriaEspacial(categoria: CategoriaEspacial): String {
+fun recomendacionPorCategoriaEspacial(context: Context, categoria: CategoriaEspacial): String {
     return when (categoria) {
-        CategoriaEspacial.RESIDUOS ->
-            "Se detectó un incremento atípico de reportes en la Zona Industrial Norte y Parque Cedazo. Se recomienda desplegar brigada de inspección."
-        CategoriaEspacial.AGUA ->
-            "Se registró un aumento de turbidez y descargas irregulares en Parque Héroes y Ribera Sur. Se recomienda inspección hidráulica y muestreo."
-        CategoriaEspacial.AIRE ->
-            "Se detectaron picos de material particulado en la Zona Industrial Norte. Se recomienda desplegar brigada de control de emisiones."
+        CategoriaEspacial.RESIDUOS -> context.getString(R.string.rec_waste)
+        CategoriaEspacial.AGUA -> context.getString(R.string.rec_water)
+        CategoriaEspacial.AIRE -> context.getString(R.string.rec_air)
     }
 }
 
-fun accionesSugeridasPorCategoria(categoria: CategoriaEspacial): List<String> {
+fun accionesSugeridasPorCategoria(context: Context, categoria: CategoriaEspacial): List<String> {
     return when (categoria) {
         CategoriaEspacial.RESIDUOS -> listOf(
-            "Levantamiento fotográfico",
-            "Despliegue de cuadrilla de limpieza",
-            "Notificación y sanción municipal",
-            "Instalación de contenedores"
+            context.getString(R.string.act_waste_1),
+            context.getString(R.string.act_waste_2),
+            context.getString(R.string.act_waste_3),
+            context.getString(R.string.act_waste_4)
         )
         CategoriaEspacial.AGUA -> listOf(
-            "Toma de muestras físico-químicas",
-            "Inspección de descarga pluvial",
-            "Clausura preventiva de vertido",
-            "Desazolve y saneamiento"
+            context.getString(R.string.act_water_1),
+            context.getString(R.string.act_water_2),
+            context.getString(R.string.act_water_3),
+            context.getString(R.string.act_water_4)
         )
         CategoriaEspacial.AIRE -> listOf(
-            "Medición de partículas PM2.5 / PM10",
-            "Auditoría de filtros industriales",
-            "Suspensión de quema a cielo abierto",
-            "Acta de inspección ambiental"
+            context.getString(R.string.act_air_1),
+            context.getString(R.string.act_air_2),
+            context.getString(R.string.act_air_3),
+            context.getString(R.string.act_air_4)
         )
     }
 }
@@ -385,7 +376,7 @@ fun accionesSugeridasPorCategoria(categoria: CategoriaEspacial): List<String> {
 fun generarFechaSugerida(diasOffset: Int): String {
     val cal = Calendar.getInstance()
     cal.add(Calendar.DAY_OF_YEAR, diasOffset)
-    return SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("es-MX")).format(cal.time)
+    return SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(cal.time)
 }
 
 fun exportarResumenAdminPdf(
@@ -423,10 +414,10 @@ fun exportarResumenAdminPdf(
         }
 
         var y = 48f
-        canvas.drawText("EcoRescate · Reporte Ejecutivo Ambiental", 40f, y, titlePaint)
+        canvas.drawText(context.getString(R.string.pdf_title), 40f, y, titlePaint)
         y += 20f
-        val fechaGen = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("es-MX")).format(Date())
-        canvas.drawText("Generado por Portal de Autoridades · $fechaGen", 40f, y, subtitlePaint)
+        val fechaGen = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+        canvas.drawText(context.getString(R.string.pdf_subtitle, fechaGen), 40f, y, subtitlePaint)
         y += 14f
         canvas.drawLine(40f, y, 555f, y, linePaint)
         y += 24f
@@ -435,27 +426,27 @@ fun exportarResumenAdminPdf(
         val enCurso = reportes.count { it.estado.equals("EN CURSO", true) }
         val resueltos = reportes.count { it.estado.equals("RESUELTO", true) }
 
-        canvas.drawText("Resumen de Indicadores", 40f, y, sectionPaint)
+        canvas.drawText(context.getString(R.string.pdf_indicators), 40f, y, sectionPaint)
         y += 20f
-        canvas.drawText("• Reportes Totales: ${reportes.size}", 48f, y, bodyPaint); y += 16f
-        canvas.drawText("• Críticos Pendientes: $pendientes", 48f, y, bodyPaint); y += 16f
-        canvas.drawText("• En Atención: $enCurso", 48f, y, bodyPaint); y += 16f
-        canvas.drawText("• Resueltos: $resueltos", 48f, y, bodyPaint); y += 16f
-        canvas.drawText("• Órdenes de Inspección Emitidas: ${ordenes.size}", 48f, y, bodyPaint); y += 26f
+        canvas.drawText(context.getString(R.string.pdf_total_reports, reportes.size), 48f, y, bodyPaint); y += 16f
+        canvas.drawText(context.getString(R.string.pdf_critical_pending, pendientes), 48f, y, bodyPaint); y += 16f
+        canvas.drawText(context.getString(R.string.pdf_in_attention, enCurso), 48f, y, bodyPaint); y += 16f
+        canvas.drawText(context.getString(R.string.pdf_resolved, resueltos), 48f, y, bodyPaint); y += 16f
+        canvas.drawText(context.getString(R.string.pdf_orders_issued, ordenes.size), 48f, y, bodyPaint); y += 26f
 
         canvas.drawLine(40f, y, 555f, y, linePaint)
         y += 24f
-        canvas.drawText("Alertas Recientes", 40f, y, sectionPaint)
+        canvas.drawText(context.getString(R.string.pdf_recent_alerts), 40f, y, sectionPaint)
         y += 20f
 
         if (reportes.isEmpty()) {
-            canvas.drawText("Sin reportes ciudadanos registrados en el sistema.", 48f, y, bodyPaint)
+            canvas.drawText(context.getString(R.string.pdf_no_reports), 48f, y, bodyPaint)
             y += 20f
         } else {
             reportes.take(16).forEachIndexed { idx, rep ->
                 if (y > 790f) return@forEachIndexed
                 val codigo = formatearCodigoReporte(rep, idx)
-                val linea = "$codigo | ${etiquetaCortaCategoria(rep.categoria)} | ${rep.estado} | ${rep.ubicacionTexto.take(32)}"
+                val linea = "$codigo | ${etiquetaCortaCategoria(context, rep.categoria)} | ${rep.estado} | ${rep.ubicacionTexto.take(32)}"
                 canvas.drawText(linea, 44f, y, bodyPaint)
                 y += 16f
             }
@@ -474,10 +465,10 @@ fun exportarResumenAdminPdf(
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "Reporte Ejecutivo EcoRescate")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.pdf_email_subject))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(shareIntent, "Exportar reporte PDF"))
+        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.pdf_chooser_title)))
         Result.success(Unit)
     } catch (e: Exception) {
         Result.failure(e)

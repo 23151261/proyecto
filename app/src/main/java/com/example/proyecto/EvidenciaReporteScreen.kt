@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -94,14 +95,14 @@ fun EvidenciaReporteScreen(
         if (success && !path.isNullOrBlank()) {
             appViewModel.agregarFotoPath(path)
         } else if (!success) {
-            Toast.makeText(context, "Captura cancelada", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.evidence_toast_cancel), Toast.LENGTH_SHORT).show()
         }
         pendingCameraPath = null
     }
 
     val launchCamera = {
         if (borrador.fotosPaths.size >= 5) {
-            Toast.makeText(context, "Máximo 5 fotos por reporte", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.evidence_toast_max), Toast.LENGTH_SHORT).show()
         } else {
             val (uri, path) = crearUriFotoCamara(context)
             pendingCameraPath = path
@@ -117,7 +118,7 @@ fun EvidenciaReporteScreen(
         } else {
             Toast.makeText(
                 context,
-                "Se requiere permiso de cámara para tomar fotos",
+                context.getString(R.string.evidence_toast_cam_perm),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -137,14 +138,12 @@ fun EvidenciaReporteScreen(
                 }
             }
             if (agregadas == 0) {
-                Toast.makeText(context, "No se pudo cargar la imagen seleccionada", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.evidence_toast_img_err), Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    val categoriaMostrada = borrador.categoriaTitulo.ifBlank {
-        obtenerNombreCategoria(borrador.categoriaId ?: "residuos")
-    }
+    val categoriaMostrada = obtenerNombreCategoria(borrador.categoriaId ?: "residuos")
 
     val puedeContinuar = borrador.descripcion.trim().isNotBlank() ||
         borrador.titulo.trim().isNotBlank() ||
@@ -160,7 +159,7 @@ fun EvidenciaReporteScreen(
                 .padding(paddingValues)
         ) {
             EcoTopBar(
-                titulo = "Evidencia del Reporte",
+                titulo = stringResource(R.string.evidence_title),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
@@ -193,7 +192,7 @@ fun EvidenciaReporteScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "CATEGORÍA",
+                            text = stringResource(R.string.evidence_step_category),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = EcoVerdeOscuro
@@ -216,7 +215,7 @@ fun EvidenciaReporteScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "EVIDENCIA",
+                            text = stringResource(R.string.evidence_step_evidence),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF111827)
@@ -239,7 +238,7 @@ fun EvidenciaReporteScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "UBICACIÓN",
+                            text = stringResource(R.string.evidence_step_location),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.Gray
@@ -322,7 +321,7 @@ fun EvidenciaReporteScreen(
                                     border = BorderStroke(1.dp, EcoVerdeOscuro)
                                 ) {
                                     Text(
-                                        text = "Categoría Seleccionada",
+                                        text = stringResource(R.string.evidence_selected_category),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = EcoVerdeOscuro,
@@ -351,7 +350,7 @@ fun EvidenciaReporteScreen(
                 // Título del reporte
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Título del Reporte",
+                        text = stringResource(R.string.evidence_report_title_label),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -361,7 +360,7 @@ fun EvidenciaReporteScreen(
                         onValueChange = { appViewModel.actualizarTitulo(it) },
                         placeholder = {
                             Text(
-                                "Ej. Basural en esquina del parque",
+                                stringResource(R.string.evidence_report_title_hint),
                                 color = Color.Gray,
                                 fontSize = 14.sp
                             )
@@ -387,13 +386,13 @@ fun EvidenciaReporteScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Fotos de Evidencia",
+                                text = stringResource(R.string.evidence_photos_title),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF111827)
                             )
                             Text(
-                                text = "Agrega fotos reales desde cámara o galería",
+                                text = stringResource(R.string.evidence_photos_sub),
                                 fontSize = 12.sp,
                                 color = Color.Gray
                             )
@@ -404,7 +403,7 @@ fun EvidenciaReporteScreen(
                             color = Color(0xFFE0F2FE)
                         ) {
                             Text(
-                                text = "${borrador.fotosPaths.size}/5 fotos",
+                                text = stringResource(R.string.evidence_photos_count, borrador.fotosPaths.size),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF0284C7),
@@ -455,7 +454,7 @@ fun EvidenciaReporteScreen(
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
-                                        text = "CÁMARA",
+                                        text = stringResource(R.string.evidence_camera),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF374151)
@@ -472,7 +471,7 @@ fun EvidenciaReporteScreen(
                                         if (borrador.fotosPaths.size >= 5) {
                                             Toast.makeText(
                                                 context,
-                                                "Máximo 5 fotos por reporte",
+                                                context.getString(R.string.evidence_toast_max),
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         } else {
@@ -507,7 +506,7 @@ fun EvidenciaReporteScreen(
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
-                                        text = "GALERÍA",
+                                        text = stringResource(R.string.evidence_gallery),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF374151)
@@ -538,7 +537,7 @@ fun EvidenciaReporteScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "Foto ${index + 1}",
+                                            text = stringResource(R.string.evidence_photo_n, index + 1),
                                             fontSize = 11.sp,
                                             color = EcoVerdeOscuro,
                                             fontWeight = FontWeight.Bold
@@ -570,13 +569,13 @@ fun EvidenciaReporteScreen(
                 // Descripción del Problema
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Descripción del Problema",
+                        text = stringResource(R.string.evidence_desc_title),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
                     )
                     Text(
-                        text = "Explica los detalles relevantes (ej. olor, riesgos, tiempo)",
+                        text = stringResource(R.string.evidence_desc_sub),
                         fontSize = 12.sp,
                         color = Color.Gray
                     )
@@ -586,7 +585,7 @@ fun EvidenciaReporteScreen(
                         onValueChange = { appViewModel.actualizarDescripcion(it) },
                         placeholder = {
                             Text(
-                                "Escribe aquí los detalles del reporte...",
+                                stringResource(R.string.evidence_desc_hint),
                                 color = Color.Gray,
                                 fontSize = 14.sp
                             )
@@ -616,7 +615,7 @@ fun EvidenciaReporteScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${borrador.descripcion.trim().length} caracteres",
+                            text = stringResource(R.string.evidence_char_count, borrador.descripcion.trim().length),
                             fontSize = 11.sp,
                             color = Color.Gray
                         )
@@ -638,7 +637,7 @@ fun EvidenciaReporteScreen(
                         border = BorderStroke(1.dp, Color.LightGray),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.DarkGray)
                     ) {
-                        Text("Atrás", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.action_back), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Button(
@@ -648,7 +647,7 @@ fun EvidenciaReporteScreen(
                             } else {
                                 Toast.makeText(
                                     context,
-                                    "Agrega un título, descripción o al menos una foto",
+                                    context.getString(R.string.evidence_toast_need_input),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -669,7 +668,7 @@ fun EvidenciaReporteScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            Text("Continuar a Mapa", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.evidence_continue_map), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.Default.NearMe,
@@ -711,14 +710,14 @@ fun EvidenciaReporteScreen(
 
                         Column {
                             Text(
-                                text = "Consejo de EcoRescate",
+                                text = stringResource(R.string.evidence_tip_title),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF92400E)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Las fotos con buena luz y una descripción clara facilitan la atención del reporte.",
+                                text = stringResource(R.string.evidence_tip_body),
                                 fontSize = 12.sp,
                                 color = Color(0xFFB45309),
                                 lineHeight = 16.sp

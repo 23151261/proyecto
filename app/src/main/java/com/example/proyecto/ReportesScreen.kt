@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,11 +72,11 @@ fun ReportesScreen(
         .joinToString("") { it.first().uppercase() }
 
     val filtros = listOf(
-        "TODOS" to "Todos",
-        "MIOS" to "Mis reportes",
-        "PENDIENTE" to "Pendientes",
-        "EN CURSO" to "En curso",
-        "RESUELTO" to "Resueltos"
+        "TODOS" to stringResource(R.string.filter_all),
+        "MIOS" to stringResource(R.string.filter_mine),
+        "PENDIENTE" to stringResource(R.string.filter_pending),
+        "EN CURSO" to stringResource(R.string.filter_in_progress),
+        "RESUELTO" to stringResource(R.string.filter_resolved)
     )
 
     val reportesFiltrados = remember(reportes, busqueda, filtroSeleccionado, perfil.uid) {
@@ -103,7 +104,7 @@ fun ReportesScreen(
                 containerColor = EcoVerdeOscuro,
                 contentColor = Color.White
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Nuevo reporte")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_report_title))
             }
         }
     ) { paddingValues ->
@@ -113,7 +114,7 @@ fun ReportesScreen(
                 .padding(paddingValues)
         ) {
             EcoTopBar(
-                titulo = "Reportes",
+                titulo = stringResource(R.string.reports_title),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
@@ -128,9 +129,9 @@ fun ReportesScreen(
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
-                    placeholder = { Text("Buscar por título o zona...", color = Color.Gray, fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.reports_search_placeholder), color = Color.Gray, fontSize = 14.sp) },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Buscar", tint = Color.Gray)
+                        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.action_search), tint = Color.Gray)
                     },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -181,7 +182,7 @@ fun ReportesScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No hay reportes que coincidan con el filtro actual.",
+                        text = stringResource(R.string.reports_empty_filter),
                         color = Color.Gray,
                         fontSize = 14.sp
                     )
@@ -250,7 +251,7 @@ fun ReportesScreen(
                                         )
                                         Spacer(modifier = Modifier.width(3.dp))
                                         Text(
-                                            text = "${rep.ubicacionTexto} • ${rep.fechaText}",
+                                            text = "${rep.ubicacionTexto} • ${rep.fechaText.ifBlank { stringResource(R.string.recent_label) }}",
                                             fontSize = 11.sp,
                                             color = Color.Gray,
                                             maxLines = 1
@@ -263,7 +264,7 @@ fun ReportesScreen(
                                     color = estadoFondo
                                 ) {
                                     Text(
-                                        text = rep.estado.uppercase(),
+                                        text = obtenerEtiquetaEstado(rep.estado),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = estadoColor,

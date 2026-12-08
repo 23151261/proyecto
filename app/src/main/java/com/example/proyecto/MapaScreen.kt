@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -224,7 +225,7 @@ fun MapaScreen(
                 .padding(paddingValues)
         ) {
             EcoTopBar(
-                titulo = "Mapa Local",
+                titulo = stringResource(R.string.map_title),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
@@ -244,11 +245,11 @@ fun MapaScreen(
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
-                    placeholder = { Text("Buscar zona o reporte...", color = Color.Gray, fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.map_search_hint), color = Color.Gray, fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Buscar",
+                            contentDescription = stringResource(R.string.action_search),
                             tint = Color.Gray
                         )
                     },
@@ -273,7 +274,7 @@ fun MapaScreen(
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "No se encontraron coincidencias",
+                                            context.getString(R.string.map_toast_no_match),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -316,14 +317,14 @@ fun MapaScreen(
                                         mapView.controller.animateTo(punto, 16.0, 600L)
                                         Toast.makeText(
                                             context,
-                                            "Centrado en tu ubicación",
+                                            context.getString(R.string.map_toast_centered_me),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
                                         mapView.controller.animateTo(aguascalientes, 13.5, 600L)
                                         Toast.makeText(
                                             context,
-                                            "Centrado en Aguascalientes, México",
+                                            context.getString(R.string.location_toast_centered_ags),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -441,7 +442,7 @@ fun MapaScreen(
                                 color = estadoFondo
                             ) {
                                 Text(
-                                    text = rep.estado.uppercase(),
+                                    text = obtenerEtiquetaEstado(rep.estado),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = estadoColorTexto,
@@ -458,7 +459,7 @@ fun MapaScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "VER DETALLE DEL REPORTE",
+                                text = stringResource(R.string.map_view_detail),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = EcoVerdeOscuro

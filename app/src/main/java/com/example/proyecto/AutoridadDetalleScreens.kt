@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -171,7 +172,7 @@ fun AutoridadDetallePuntoScreen(
                         )
                     }
                     Text(
-                        text = "Detalle de Punto Caliente",
+                        text = stringResource(R.string.admin_detail_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827),
@@ -210,7 +211,7 @@ fun AutoridadDetallePuntoScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Generar Orden de Inspección",
+                            text = stringResource(R.string.admin_map_generate_order),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -275,7 +276,7 @@ fun AutoridadDetallePuntoScreen(
                                 color = accentColor
                             ) {
                                 Text(
-                                    text = "Prioridad ${punto.prioridad}",
+                                    text = stringResource(R.string.admin_detail_priority, obtenerEtiquetaPrioridadCorta(punto.prioridad)),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
@@ -311,12 +312,12 @@ fun AutoridadDetallePuntoScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Coord: ${"%.4f".format(punto.latitud)}, ${"%.4f".format(punto.longitud)}",
+                                text = stringResource(R.string.admin_detail_coord, "%.4f".format(punto.latitud), "%.4f".format(punto.longitud)),
                                 fontSize = 11.sp,
                                 color = Color(0xFF6B7280)
                             )
                             Text(
-                                text = punto.fechaText,
+                                text = punto.fechaText.ifBlank { stringResource(R.string.recent_label) },
                                 fontSize = 11.sp,
                                 color = Color(0xFF6B7280)
                             )
@@ -331,20 +332,20 @@ fun AutoridadDetallePuntoScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 DetalleMetricChip(
-                    titulo = "REPORTES",
+                    titulo = stringResource(R.string.home_stat_reports),
                     valor = punto.reportesCount.toString(),
                     colorValor = Color(0xFF111827),
                     modifier = Modifier.weight(1f)
                 )
                 DetalleMetricChip(
-                    titulo = "TENDENCIA",
+                    titulo = stringResource(R.string.admin_map_trend_col).uppercase(),
                     valor = punto.tendenciaText,
                     colorValor = if (punto.tendenciaPositiva) DetalleRojo else Color(0xFF15803D),
                     modifier = Modifier.weight(1f)
                 )
                 DetalleMetricChip(
-                    titulo = "ESTADO",
-                    valor = estadoActual,
+                    titulo = stringResource(R.string.admin_order_priority_label).uppercase(),
+                    valor = obtenerEtiquetaEstado(estadoActual),
                     colorValor = DetalleVerde,
                     modifier = Modifier.weight(1.2f)
                 )
@@ -376,7 +377,7 @@ fun AutoridadDetallePuntoScreen(
                             .padding(10.dp)
                     ) {
                         Text(
-                            text = "RADIO DE IMPACTO · 380m",
+                            text = stringResource(R.string.admin_detail_impact_radius),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF1F2937),
@@ -398,7 +399,7 @@ fun AutoridadDetallePuntoScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Diagnóstico de la Zona",
+                        text = stringResource(R.string.admin_detail_diagnosis),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -412,7 +413,7 @@ fun AutoridadDetallePuntoScreen(
                     val autor = punto.reporteOriginal?.autorNombre
                     if (!autor.isNullOrBlank()) {
                         Text(
-                            text = "Reportado por: $autor",
+                            text = stringResource(R.string.detail_reported_by, autor),
                             fontSize = 12.sp,
                             color = Color(0xFF6B7280)
                         )
@@ -433,7 +434,7 @@ fun AutoridadDetallePuntoScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Evidencia Ciudadana Adjunta",
+                            text = stringResource(R.string.admin_detail_citizen_evidence),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF111827)
@@ -466,13 +467,13 @@ fun AutoridadDetallePuntoScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Seguimiento Operativo",
+                        text = stringResource(R.string.admin_detail_ops_tracking),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
                     )
                     Text(
-                        text = "Actualiza el estatus de atención para este foco ambiental.",
+                        text = stringResource(R.string.admin_detail_ops_desc),
                         fontSize = 12.sp,
                         color = Color(0xFF6B7280)
                     )
@@ -482,20 +483,21 @@ fun AutoridadDetallePuntoScreen(
                     ) {
                         listOf("PENDIENTE", "EN CURSO", "RESUELTO").forEach { estadoOpt ->
                             val selected = estadoActual == estadoOpt
+                            val estadoLabel = obtenerEtiquetaEstado(estadoOpt)
                             FilterChip(
                                 selected = selected,
                                 onClick = {
                                     estadoActual = estadoOpt
                                     if (punto.reporteOriginal != null) {
                                         onCambiarEstado(punto.reporteOriginal.id, estadoOpt)
-                                        mensajeEstado = "Estado actualizado a $estadoOpt en Firebase"
+                                        mensajeEstado = context.getString(R.string.admin_detail_status_updated, estadoLabel)
                                     } else {
-                                        mensajeEstado = "Estado marcado como $estadoOpt (emite una orden para registrar seguimiento)"
+                                        mensajeEstado = context.getString(R.string.admin_detail_status_marked, estadoLabel)
                                     }
                                 },
                                 label = {
                                     Text(
-                                        text = estadoOpt,
+                                        text = estadoLabel,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -531,7 +533,7 @@ fun AutoridadDetallePuntoScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Órdenes de Inspección Registradas",
+                            text = stringResource(R.string.admin_detail_related_orders),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF111827)
@@ -557,19 +559,19 @@ fun AutoridadDetallePuntoScreen(
                                             color = DetalleVerde
                                         )
                                         Text(
-                                            text = "${ord.prioridad} · ${ord.estado}",
+                                            text = "${obtenerEtiquetaPrioridad(ord.prioridad)} · ${obtenerEtiquetaEstado(ord.estado)}",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color(0xFF4B5563)
                                         )
                                     }
                                     Text(
-                                        text = "Responsable: ${ord.responsable}",
+                                        text = stringResource(R.string.admin_order_responsible, ord.responsable),
                                         fontSize = 12.sp,
                                         color = Color(0xFF1F2937)
                                     )
                                     Text(
-                                        text = "Programada: ${ord.fechaInspeccion} ${ord.horaInspeccion}".trim(),
+                                        text = stringResource(R.string.admin_order_scheduled, "${ord.fechaInspeccion} ${ord.horaInspeccion}".trim()),
                                         fontSize = 11.sp,
                                         color = Color(0xFF6B7280)
                                     )
@@ -646,6 +648,7 @@ fun AutoridadOrdenInspeccionScreen(
     ) -> Unit,
     onVerOrdenesEmitidas: () -> Unit
 ) {
+    val context = LocalContext.current
     val opcionesZona = remember(puntoInicial, puntosDisponibles) {
         val lista = puntosDisponibles.toMutableList()
         if (puntoInicial != null && lista.none { it.id == puntoInicial.id }) {
@@ -677,7 +680,7 @@ fun AutoridadOrdenInspeccionScreen(
     var observaciones by rememberSaveable { mutableStateOf("") }
     val accionesSeleccionadas = remember(categoriaActual) {
         mutableStateListOf<String>().apply {
-            accionesSugeridasPorCategoria(categoriaActual).firstOrNull()?.let { add(it) }
+            accionesSugeridasPorCategoria(context, categoriaActual).firstOrNull()?.let { add(it) }
         }
     }
 
@@ -688,19 +691,19 @@ fun AutoridadOrdenInspeccionScreen(
     val brigadasSugeridas = remember(categoriaActual) {
         when (categoriaActual) {
             CategoriaEspacial.RESIDUOS -> listOf(
-                "Cuadrilla Limpieza Oriente",
-                "Brigada Ambiental Norte",
-                "Inspector Municipal 04"
+                context.getString(R.string.brig_waste_1),
+                context.getString(R.string.brig_waste_2),
+                context.getString(R.string.brig_waste_3)
             )
             CategoriaEspacial.AGUA -> listOf(
-                "Unidad Hídrica 02",
-                "Laboratorio Calidad Agua",
-                "Brigada Saneamiento Sur"
+                context.getString(R.string.brig_water_1),
+                context.getString(R.string.brig_water_2),
+                context.getString(R.string.brig_water_3)
             )
             CategoriaEspacial.AIRE -> listOf(
-                "Unidad Atmosférica 01",
-                "Inspección Industrial Norte",
-                "Brigada Control Emisiones"
+                context.getString(R.string.brig_air_1),
+                context.getString(R.string.brig_air_2),
+                context.getString(R.string.brig_air_3)
             )
         }
     }
@@ -726,7 +729,7 @@ fun AutoridadOrdenInspeccionScreen(
                         )
                     }
                     Text(
-                        text = "Orden de Inspección",
+                        text = stringResource(R.string.admin_order_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827),
@@ -762,7 +765,7 @@ fun AutoridadOrdenInspeccionScreen(
                 }
                 Spacer(modifier = Modifier.height(18.dp))
                 Text(
-                    text = "Orden de Inspección Emitida",
+                    text = stringResource(R.string.admin_order_issued_title),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFF111827),
@@ -770,7 +773,7 @@ fun AutoridadOrdenInspeccionScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "La orden $folioGenerado ha sido registrada y asignada correctamente.",
+                    text = stringResource(R.string.admin_order_issued_body, folioGenerado),
                     fontSize = 14.sp,
                     color = Color(0xFF4B5563),
                     textAlign = TextAlign.Center
@@ -787,11 +790,11 @@ fun AutoridadOrdenInspeccionScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        ResumenFilaOrden("Folio", folioGenerado)
-                        ResumenFilaOrden("Zona", zonaSeleccionada?.titulo ?: categoriaActual.tituloAnalisis)
-                        ResumenFilaOrden("Brigada / Resp.", responsable)
-                        ResumenFilaOrden("Fecha y Hora", "$fecha · $hora")
-                        ResumenFilaOrden("Prioridad", prioridad)
+                        ResumenFilaOrden(stringResource(R.string.admin_order_folio), folioGenerado)
+                        ResumenFilaOrden(stringResource(R.string.admin_order_zone), zonaSeleccionada?.titulo ?: stringResource(categoriaActual.tituloAnalisisRes))
+                        ResumenFilaOrden(stringResource(R.string.admin_order_brigade_resp), responsable)
+                        ResumenFilaOrden(stringResource(R.string.admin_order_datetime), "$fecha · $hora")
+                        ResumenFilaOrden(stringResource(R.string.admin_order_priority_label), obtenerEtiquetaPrioridad(prioridad))
                     }
                 }
 
@@ -805,7 +808,7 @@ fun AutoridadOrdenInspeccionScreen(
                         .fillMaxWidth()
                         .height(50.dp)
                 ) {
-                    Text("Ver Órdenes Emitidas", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.admin_order_view_issued), fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -818,7 +821,7 @@ fun AutoridadOrdenInspeccionScreen(
                         .fillMaxWidth()
                         .height(48.dp)
                 ) {
-                    Text("Volver al Análisis Espacial", color = DetalleVerde, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.admin_order_back_spatial), color = DetalleVerde, fontWeight = FontWeight.SemiBold)
                 }
             }
             return@Scaffold
@@ -869,7 +872,7 @@ fun AutoridadOrdenInspeccionScreen(
                             color = DetalleVerde
                         ) {
                             Text(
-                                text = (zonaSeleccionada?.categoriaEspacial ?: categoriaActual).tituloTab.uppercase(),
+                                text = stringResource((zonaSeleccionada?.categoriaEspacial ?: categoriaActual).tituloTabRes).uppercase(),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -879,13 +882,13 @@ fun AutoridadOrdenInspeccionScreen(
                     }
 
                     Text(
-                        text = zonaSeleccionada?.titulo ?: "Inspección ${categoriaActual.tituloAnalisis}",
+                        text = zonaSeleccionada?.titulo ?: stringResource(R.string.admin_order_inspection_prefix, stringResource(categoriaActual.tituloAnalisisRes)),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
                     )
                     Text(
-                        text = zonaSeleccionada?.ubicacionTexto ?: "Jurisdicción Aguascalientes, Ags.",
+                        text = zonaSeleccionada?.ubicacionTexto ?: "Aguascalientes, Ags.",
                         fontSize = 12.sp,
                         color = Color(0xFF4B5563)
                     )
@@ -893,7 +896,7 @@ fun AutoridadOrdenInspeccionScreen(
                     if (opcionesZona.size > 1) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Cambiar punto objetivo:",
+                            text = stringResource(R.string.admin_order_change_target),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF4B5563)
@@ -933,7 +936,7 @@ fun AutoridadOrdenInspeccionScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Asignación de Brigada / Responsable",
+                        text = stringResource(R.string.admin_order_assign_title),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -957,7 +960,7 @@ fun AutoridadOrdenInspeccionScreen(
                     OutlinedTextField(
                         value = responsable,
                         onValueChange = { responsable = it; error = null },
-                        label = { Text("Nombre del inspector o brigada") },
+                        label = { Text(stringResource(R.string.admin_order_inspector_label)) },
                         leadingIcon = {
                             Icon(Icons.Outlined.Person, contentDescription = null, tint = Color(0xFF6B7280))
                         },
@@ -980,16 +983,16 @@ fun AutoridadOrdenInspeccionScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Fecha y Hora Programada",
+                        text = stringResource(R.string.admin_order_datetime_title),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
-                            "Hoy" to generarFechaSugerida(0),
-                            "Mañana" to generarFechaSugerida(1),
-                            "En 3 días" to generarFechaSugerida(3)
+                            stringResource(R.string.admin_order_today) to generarFechaSugerida(0),
+                            stringResource(R.string.admin_order_tomorrow) to generarFechaSugerida(1),
+                            stringResource(R.string.admin_order_in_3_days) to generarFechaSugerida(3)
                         ).forEach { (label, dateVal) ->
                             FilterChip(
                                 selected = fecha == dateVal,
@@ -1009,7 +1012,7 @@ fun AutoridadOrdenInspeccionScreen(
                         OutlinedTextField(
                             value = fecha,
                             onValueChange = { fecha = it; error = null },
-                            label = { Text("Fecha") },
+                            label = { Text(stringResource(R.string.admin_order_date)) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.CalendarToday, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -1020,7 +1023,7 @@ fun AutoridadOrdenInspeccionScreen(
                         OutlinedTextField(
                             value = hora,
                             onValueChange = { hora = it },
-                            label = { Text("Hora") },
+                            label = { Text(stringResource(R.string.admin_order_time)) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -1044,7 +1047,7 @@ fun AutoridadOrdenInspeccionScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Nivel de Prioridad",
+                        text = stringResource(R.string.admin_order_priority_level),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -1071,7 +1074,7 @@ fun AutoridadOrdenInspeccionScreen(
                                     modifier = Modifier.padding(vertical = 10.dp)
                                 ) {
                                     Text(
-                                        text = nivel,
+                                        text = obtenerEtiquetaPrioridad(nivel),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (selected) Color.White else Color(0xFF4B5563)
@@ -1084,7 +1087,7 @@ fun AutoridadOrdenInspeccionScreen(
                     HorizontalDivider(color = Color(0xFFF1F5F9))
 
                     Text(
-                        text = "Protocolo / Acciones en Campo",
+                        text = stringResource(R.string.admin_order_protocol_title),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
@@ -1095,7 +1098,7 @@ fun AutoridadOrdenInspeccionScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        accionesSugeridasPorCategoria(catEfectiva).forEach { accion ->
+                        accionesSugeridasPorCategoria(context, catEfectiva).forEach { accion ->
                             val activa = accionesSeleccionadas.contains(accion)
                             FilterChip(
                                 selected = activa,
@@ -1125,7 +1128,7 @@ fun AutoridadOrdenInspeccionScreen(
                     OutlinedTextField(
                         value = observaciones,
                         onValueChange = { observaciones = it },
-                        label = { Text("Observaciones e indicaciones operativas") },
+                        label = { Text(stringResource(R.string.admin_order_obs_label)) },
                         minLines = 3,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -1152,8 +1155,8 @@ fun AutoridadOrdenInspeccionScreen(
                 enabled = !guardando,
                 onClick = {
                     when {
-                        responsable.isBlank() -> error = "Selecciona o escribe un responsable asignado."
-                        fecha.isBlank() -> error = "Indica la fecha de inspección."
+                        responsable.isBlank() -> error = context.getString(R.string.admin_order_err_resp)
+                        fecha.isBlank() -> error = context.getString(R.string.admin_order_err_date)
                         else -> {
                             guardando = true
                             error = null
@@ -1161,7 +1164,10 @@ fun AutoridadOrdenInspeccionScreen(
                             onEmitirOrden(
                                 folioGenerado,
                                 punto?.reporteOriginal?.id ?: (punto?.id ?: ""),
-                                punto?.titulo ?: "Inspección ${categoriaActual.tituloAnalisis}",
+                                punto?.titulo ?: context.getString(
+                                    R.string.admin_order_inspection_prefix,
+                                    context.getString(categoriaActual.tituloAnalisisRes)
+                                ),
                                 (punto?.categoriaEspacial ?: categoriaActual).name.lowercase(),
                                 punto?.ubicacionTexto ?: "Aguascalientes, Ags.",
                                 punto?.latitud ?: AGUASCALIENTES_CENTRO.latitude,
@@ -1204,7 +1210,7 @@ fun AutoridadOrdenInspeccionScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Confirmar y Emitir Orden",
+                        text = stringResource(R.string.admin_order_confirm_btn),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1242,6 +1248,7 @@ fun AutoridadReportesListaScreen(
     onVolver: () -> Unit,
     onSeleccionarReporte: (ReporteFirestore) -> Unit
 ) {
+    val context = LocalContext.current
     var tabActual by rememberSaveable { mutableStateOf(tabInicial) }
     var busqueda by rememberSaveable { mutableStateOf("") }
     var filtroEstado by rememberSaveable { mutableStateOf("TODOS") }
@@ -1279,7 +1286,7 @@ fun AutoridadReportesListaScreen(
                         )
                     }
                     Text(
-                        text = "Reportes y Órdenes",
+                        text = stringResource(R.string.admin_list_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827),
@@ -1308,7 +1315,10 @@ fun AutoridadReportesListaScreen(
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    listOf(0 to "Reportes (${reportes.size})", 1 to "Órdenes (${ordenes.size})").forEach { (idx, label) ->
+                    listOf(
+                        0 to stringResource(R.string.admin_list_tab_reports, reportes.size),
+                        1 to stringResource(R.string.admin_list_tab_orders, ordenes.size)
+                    ).forEach { (idx, label) ->
                         val sel = tabActual == idx
                         Surface(
                             onClick = { tabActual = idx },
@@ -1336,7 +1346,7 @@ fun AutoridadReportesListaScreen(
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
-                    placeholder = { Text("Buscar por título, categoría o zona...", fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.admin_list_search_hint), fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Color(0xFF6B7280)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
@@ -1355,7 +1365,12 @@ fun AutoridadReportesListaScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOf("TODOS" to "Todos", "PENDIENTE" to "Pendientes", "EN CURSO" to "En curso", "RESUELTO" to "Resueltos").forEach { (k, label) ->
+                    listOf(
+                        "TODOS" to stringResource(R.string.filter_all),
+                        "PENDIENTE" to stringResource(R.string.filter_pending),
+                        "EN CURSO" to stringResource(R.string.filter_in_progress),
+                        "RESUELTO" to stringResource(R.string.filter_resolved)
+                    ).forEach { (k, label) ->
                         FilterChip(
                             selected = filtroEstado == k,
                             onClick = { filtroEstado = k },
@@ -1380,7 +1395,7 @@ fun AutoridadReportesListaScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "No hay reportes que coincidan con el filtro seleccionado.",
+                                    text = stringResource(R.string.admin_list_empty_reports),
                                     color = Color(0xFF6B7280),
                                     fontSize = 13.sp,
                                     modifier = Modifier.padding(18.dp)
@@ -1409,7 +1424,7 @@ fun AutoridadReportesListaScreen(
                                     ) {
                                         Surface(shape = RoundedCornerShape(8.dp), color = estadoBg) {
                                             Text(
-                                                text = rep.estado.uppercase(),
+                                                text = obtenerEtiquetaEstado(rep.estado),
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = estadoFg,
@@ -1423,7 +1438,7 @@ fun AutoridadReportesListaScreen(
                                             color = Color(0xFF111827)
                                         )
                                         Text(
-                                            text = "${etiquetaCortaCategoria(rep.categoria)} · ${rep.ubicacionTexto}",
+                                            text = "${etiquetaCortaCategoria(context, rep.categoria)} · ${rep.ubicacionTexto}",
                                             fontSize = 12.sp,
                                             color = Color(0xFF6B7280),
                                             maxLines = 1,
@@ -1465,7 +1480,7 @@ fun AutoridadReportesListaScreen(
                                         modifier = Modifier.size(34.dp)
                                     )
                                     Text(
-                                        text = "Aún no se han emitido órdenes de inspección.",
+                                        text = stringResource(R.string.admin_list_empty_orders),
                                         color = Color(0xFF6B7280),
                                         fontSize = 13.sp,
                                         textAlign = TextAlign.Center
@@ -1501,7 +1516,7 @@ fun AutoridadReportesListaScreen(
                                             color = if (ord.prioridad == "ALTA" || ord.prioridad == "CRÍTICA") Color(0xFFFEE2E2) else Color(0xFFE8F1F8)
                                         ) {
                                             Text(
-                                                text = ord.prioridad,
+                                                text = obtenerEtiquetaPrioridad(ord.prioridad),
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (ord.prioridad == "ALTA" || ord.prioridad == "CRÍTICA") DetalleRojo else DetalleAzul,
@@ -1516,18 +1531,18 @@ fun AutoridadReportesListaScreen(
                                         color = Color(0xFF111827)
                                     )
                                     Text(
-                                        text = "Responsable: ${ord.responsable}",
+                                        text = stringResource(R.string.admin_order_responsible, ord.responsable),
                                         fontSize = 12.sp,
                                         color = Color(0xFF374151)
                                     )
                                     Text(
-                                        text = "Programada: ${ord.fechaInspeccion} ${ord.horaInspeccion}".trim(),
+                                        text = stringResource(R.string.admin_order_scheduled, "${ord.fechaInspeccion} ${ord.horaInspeccion}".trim()),
                                         fontSize = 12.sp,
                                         color = Color(0xFF6B7280)
                                     )
                                     if (ord.acciones.isNotEmpty()) {
                                         Text(
-                                            text = "Protocolo: ${ord.acciones.joinToString(", ")}",
+                                            text = stringResource(R.string.admin_order_protocol, ord.acciones.joinToString(", ")),
                                             fontSize = 11.sp,
                                             color = DetalleVerde
                                         )

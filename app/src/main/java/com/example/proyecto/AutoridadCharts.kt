@@ -36,11 +36,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.DateFormatSymbols
 import java.util.Calendar
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val ChartVerde = Color(0xFF0B3D2E)
@@ -52,10 +55,12 @@ private val ChartRojo = Color(0xFFDC2626)
 fun TendenciaGestionCard(reportes: List<ReporteFirestore>) {
     var mostrarSemestre by remember { mutableStateOf(true) }
 
-    val meses = if (mostrarSemestre) {
-        listOf("Ene", "Feb", "Mar", "Abr", "May", "Jun")
-    } else {
-        listOf("Jul", "Ago", "Sep", "Oct", "Nov", "Dic")
+    val meses = remember(mostrarSemestre) {
+        val shortMonths = DateFormatSymbols.getInstance(Locale.getDefault()).shortMonths
+        val indices = if (mostrarSemestre) (0..5) else (6..11)
+        indices.map { i ->
+            shortMonths.getOrNull(i)?.replace(".", "")?.replaceFirstChar { it.uppercase() } ?: "${i + 1}"
+        }
     }
 
     // Construir serie de recibidos vs resueltos combinando actividad real de Firestore
@@ -139,14 +144,14 @@ fun TendenciaGestionCard(reportes: List<ReporteFirestore>) {
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Tendencia de Gestión",
+                        text = stringResource(R.string.chart_trend_title),
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Reportes recibidos vs. resueltos en el último semestre",
+                        text = stringResource(R.string.chart_trend_sub),
                         fontSize = 12.sp,
                         color = Color(0xFF6B7280),
                         lineHeight = 16.sp
@@ -171,7 +176,7 @@ fun TendenciaGestionCard(reportes: List<ReporteFirestore>) {
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = if (mostrarSemestre) "Últimos 6 Meses" else "Semestre Prev.",
+                            text = if (mostrarSemestre) stringResource(R.string.chart_last_6m) else stringResource(R.string.chart_prev_sem),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF1F2937)
@@ -312,16 +317,17 @@ fun TendenciaGestionCard(reportes: List<ReporteFirestore>) {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LeyendaPunto("Recibidos", ChartVerde)
+                LeyendaPunto(stringResource(R.string.chart_received), ChartVerde)
                 Spacer(modifier = Modifier.width(18.dp))
-                LeyendaPunto("Resueltos", ChartAzul)
+                LeyendaPunto(stringResource(R.string.chart_resolved), ChartAzul)
             }
         }
     }
 }
 
 private data class SegmentoCategoria(
-    val nombre: String,
+    val nombreRes: Int,
+    val cortoRes: Int,
     val porcentaje: Int,
     val color: Color,
     val categoriaEspacial: CategoriaEspacial
@@ -335,17 +341,16 @@ fun DistribucionCategoriaCard(
     val segmentos = remember(reportes) {
         if (reportes.isEmpty()) {
             listOf(
-                SegmentoCategoria("Agua", 33, ChartVerde, CategoriaEspacial.AGUA),
-                SegmentoCategoria("Aire", 25, ChartAzul, CategoriaEspacial.AIRE),
-                SegmentoCategoria("Residuos", 25, ChartAmarillo, CategoriaEspacial.RESIDUOS),
-                SegmentoCategoria("Ruido", 17, ChartRojo, CategoriaEspacial.RESIDUOS)
+                SegmentoCategoria(R.string.chart_cat_water, R.string.chart_cat_water, 33, ChartVerde, CategoriaEspacial.AGUA),
+                SegmentoCategoria(R.string.chart_cat_air, R.string.chart_cat_air, 25, ChartAzul, CategoriaEspacial.AIRE),
+                SegmentoCategoria(R.string.chart_cat_waste, R.string.chart_cat_waste, 25, ChartAmarillo, CategoriaEspacial.RESIDUOS),
+                SegmentoCategoria(R.string.chart_cat_noise, R.string.chart_cat_noise, 17, ChartRojo, CategoriaEspacial.RESIDUOS)
             )
         } else {
             val total = reportes.size.toFloat()
             val cAgua = reportes.count { it.categoria.lowercase().contains("agua") }
             val cAire = reportes.count { it.categoria.lowercase().contains("aire") }
             val cRes = reportes.count { it.categoria.lowercase().contains("residuo") }
-            val cOtros = (reportes.size - cAgua - cAire - cRes).coerceAtLeast(0)
 
             val pAgua = ((cAgua / total) * 100f).roundToInt()
             val pAire = ((cAire / total) * 100f).roundToInt()
@@ -353,10 +358,10 @@ fun DistribucionCategoriaCard(
             val pOtros = (100 - pAgua - pAire - pRes).coerceAtLeast(0)
 
             listOf(
-                SegmentoCategoria("Agua", pAgua, ChartVerde, CategoriaEspacial.AGUA),
-                SegmentoCategoria("Aire", pAire, ChartAzul, CategoriaEspacial.AIRE),
-                SegmentoCategoria("Residuos", pRes, ChartAmarillo, CategoriaEspacial.RESIDUOS),
-                SegmentoCategoria("Deforestación / Otros", pOtros, ChartRojo, CategoriaEspacial.RESIDUOS)
+                SegmentoCategoria(R.string.chart_cat_water, R.string.chart_cat_water, pAgua, ChartVerde, CategoriaEspacial.AGUA),
+                SegmentoCategoria(R.string.chart_cat_air, R.string.chart_cat_air, pAire, ChartAzul, CategoriaEspacial.AIRE),
+                SegmentoCategoria(R.string.chart_cat_waste, R.string.chart_cat_waste, pRes, ChartAmarillo, CategoriaEspacial.RESIDUOS),
+                SegmentoCategoria(R.string.chart_cat_def_other, R.string.chart_cat_other_short, pOtros, ChartRojo, CategoriaEspacial.RESIDUOS)
             )
         }
     }
@@ -374,14 +379,14 @@ fun DistribucionCategoriaCard(
                 .padding(18.dp)
         ) {
             Text(
-                text = "Distribución por Categoría",
+                text = stringResource(R.string.chart_dist_title),
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF111827)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Principales focos de denuncias ciudadanas",
+                text = stringResource(R.string.chart_dist_sub),
                 fontSize = 12.sp,
                 color = Color(0xFF6B7280)
             )
@@ -430,7 +435,7 @@ fun DistribucionCategoriaCard(
             ) {
                 segmentos.forEach { seg ->
                     LeyendaPunto(
-                        texto = if (seg.nombre.startsWith("Deforest")) "Otros" else seg.nombre,
+                        texto = stringResource(seg.cortoRes),
                         color = seg.color
                     )
                 }
@@ -457,7 +462,7 @@ fun DistribucionCategoriaCard(
                             ) {}
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = seg.nombre,
+                                text = stringResource(seg.nombreRes),
                                 fontSize = 13.sp,
                                 color = Color(0xFF4B5563)
                             )

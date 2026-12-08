@@ -174,7 +174,7 @@ suspend fun obtenerDireccionDesdeCoordenadas(
     lng: Double
 ): String? = withContext(Dispatchers.IO) {
     try {
-        val geocoder = Geocoder(context, Locale.forLanguageTag("es-MX"))
+        val geocoder = Geocoder(context, Locale.getDefault())
         val address = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             suspendCancellableCoroutine<Address?> { cont ->
                 geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
@@ -207,7 +207,7 @@ suspend fun buscarCoordenadasPorTexto(
         } else {
             "$query, Aguascalientes, México"
         }
-        val geocoder = Geocoder(context, Locale.forLanguageTag("es-MX"))
+        val geocoder = Geocoder(context, Locale.getDefault())
         val address = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             suspendCancellableCoroutine<Address?> { cont ->
                 geocoder.getFromLocationName(

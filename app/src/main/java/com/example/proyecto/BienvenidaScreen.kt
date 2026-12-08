@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,7 @@ fun BienvenidaScreen(navController: NavController) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "EcoRescate",
+            text = stringResource(R.string.app_name),
             color = VerdeOscuro,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold
@@ -47,7 +48,7 @@ fun BienvenidaScreen(navController: NavController) {
         // Aquí va la ilustración del diseño
 
         Text(
-            text = "Transforma tu entorno con cada reporte",
+            text = stringResource(R.string.welcome_headline),
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -56,7 +57,7 @@ fun BienvenidaScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Únete a la red ciudadana que protege los ecosistemas urbanos. Reporta, colabora y genera un impacto real en tu ciudad.",
+            text = stringResource(R.string.welcome_subtitle),
             fontSize = 14.sp,
             color = Color.Gray,
             textAlign = TextAlign.Center
@@ -71,17 +72,17 @@ fun BienvenidaScreen(navController: NavController) {
                 .height(52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = VerdeOscuro)
         ) {
-            Text("Iniciar sesión")
+            Text(stringResource(R.string.welcome_login))
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         TextButton(onClick = { navController.navigate(Rutas.RECUPERAR) }) {
-            Text("¿Olvidaste tu contraseña? Recuperar", color = VerdeOscuro)
+            Text(stringResource(R.string.welcome_forgot_password), color = VerdeOscuro)
         }
 
         TextButton(onClick = { navController.navigate(Rutas.REGISTRO) }) {
-            Text("¿No tienes una cuenta? Crea una", color = VerdeOscuro)
+            Text(stringResource(R.string.welcome_create_account), color = VerdeOscuro)
         }
     }
 }

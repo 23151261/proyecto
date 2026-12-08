@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -81,11 +82,11 @@ fun AutoridadMapaZonasScreen(
     var esSatelital by rememberSaveable { mutableStateOf(false) }
 
     val puntos = remember(categoriaInicial, reportes) {
-        obtenerPuntosCalientesParaCategoria(categoriaInicial, reportes)
+        obtenerPuntosCalientesParaCategoria(context, categoriaInicial, reportes)
     }
 
     val indicadores = remember(categoriaInicial) {
-        indicadoresPorCategoriaEspacial(categoriaInicial)
+        indicadoresPorCategoriaEspacial(context, categoriaInicial)
     }
 
     val indiceValor = remember(categoriaInicial, reportes) {
@@ -98,9 +99,9 @@ fun AutoridadMapaZonasScreen(
     }
 
     val indiceTitulo = when (categoriaInicial) {
-        CategoriaEspacial.RESIDUOS -> "ÍNDICE GENERAL"
-        CategoriaEspacial.AGUA -> "ÍNDICE HÍDRICO"
-        CategoriaEspacial.AIRE -> "ÍNDICE CALIDAD AIRE"
+        CategoriaEspacial.RESIDUOS -> stringResource(R.string.admin_map_idx_general)
+        CategoriaEspacial.AGUA -> stringResource(R.string.admin_map_idx_water)
+        CategoriaEspacial.AIRE -> stringResource(R.string.admin_map_idx_air)
     }
 
     val indiceTendencia = when (categoriaInicial) {
@@ -178,7 +179,7 @@ fun AutoridadMapaZonasScreen(
             val marker = Marker(mapView).apply {
                 position = center
                 title = punto.titulo
-                snippet = "${punto.reportesCount} reportes · Prioridad ${punto.prioridad}"
+                snippet = context.getString(R.string.admin_map_marker_snippet, punto.reportesCount, punto.prioridad)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 icon = crearPinDrawable(context, pinColor)
                 setOnMarkerClickListener { _, _ ->
@@ -221,7 +222,7 @@ fun AutoridadMapaZonasScreen(
                         )
                     }
                     Text(
-                        text = "Mapa zonas",
+                        text = stringResource(R.string.admin_map_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827),
@@ -241,7 +242,7 @@ fun AutoridadMapaZonasScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Text(
-                text = "Análisis Espacial",
+                text = stringResource(R.string.admin_map_spatial_title),
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF111827)
@@ -272,7 +273,7 @@ fun AutoridadMapaZonasScreen(
                                 modifier = Modifier.padding(vertical = 10.dp)
                             ) {
                                 Text(
-                                    text = cat.tituloTab,
+                                    text = stringResource(cat.tituloTabRes),
                                     fontSize = 13.sp,
                                     fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Medium,
                                     color = if (seleccionado) Color.White else Color(0xFF4B5563)
@@ -321,7 +322,7 @@ fun AutoridadMapaZonasScreen(
                                 letterSpacing = 0.6.sp
                             )
                             Text(
-                                text = "${categoriaInicial.tituloAnalisis.uppercase()} · AGS",
+                                text = stringResource(R.string.admin_map_heat_sub, stringResource(categoriaInicial.tituloAnalisisRes).uppercase()),
                                 fontSize = 8.sp,
                                 color = Color(0xFF4B5563)
                             )
@@ -391,14 +392,14 @@ fun AutoridadMapaZonasScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "INTENSIDAD CRÍTICA",
+                                    text = stringResource(R.string.admin_map_intensity),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF1F2937),
                                     letterSpacing = 0.5.sp
                                 )
                                 Text(
-                                    text = "Actualizado: En Vivo",
+                                    text = stringResource(R.string.admin_map_live),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color(0xFF0D6E52)
@@ -434,9 +435,9 @@ fun AutoridadMapaZonasScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Baja", fontSize = 10.sp, color = Color(0xFF6B7280))
-                                Text("Moderada", fontSize = 10.sp, color = Color(0xFF6B7280))
-                                Text("Crítica", fontSize = 10.sp, color = Color(0xFF6B7280))
+                                Text(stringResource(R.string.admin_map_low), fontSize = 10.sp, color = Color(0xFF6B7280))
+                                Text(stringResource(R.string.admin_map_moderate), fontSize = 10.sp, color = Color(0xFF6B7280))
+                                Text(stringResource(R.string.admin_map_critical), fontSize = 10.sp, color = Color(0xFF6B7280))
                             }
                         }
                     }
@@ -521,7 +522,7 @@ fun AutoridadMapaZonasScreen(
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = "ZONAS CRÍTICAS",
+                                text = stringResource(R.string.admin_map_critical_zones),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AzulPetroleo,
@@ -535,7 +536,7 @@ fun AutoridadMapaZonasScreen(
                             color = Color(0xFF111827)
                         )
                         Text(
-                            text = "$intervencionesActivas intervenciones act.",
+                            text = stringResource(R.string.admin_map_interventions, intervencionesActivas),
                             fontSize = 11.sp,
                             color = Color(0xFF4B5563)
                         )
@@ -550,14 +551,14 @@ fun AutoridadMapaZonasScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Puntos Calientes\nDetectados",
+                    text = stringResource(R.string.admin_map_hotspots),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFF111827),
                     lineHeight = 26.sp
                 )
                 Text(
-                    text = "${puntos.size} resultados",
+                    text = stringResource(R.string.admin_map_results, puntos.size),
                     fontSize = 12.sp,
                     color = Color(0xFF6B7280)
                 )
@@ -592,7 +593,7 @@ fun AutoridadMapaZonasScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Acción Recomendada",
+                            text = stringResource(R.string.admin_map_recommended_action),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = VerdePrincipal
@@ -600,7 +601,7 @@ fun AutoridadMapaZonasScreen(
                     }
 
                     Text(
-                        text = recomendacionPorCategoriaEspacial(categoriaInicial),
+                        text = recomendacionPorCategoriaEspacial(context, categoriaInicial),
                         fontSize = 13.sp,
                         color = Color(0xFF374151),
                         lineHeight = 19.sp
@@ -620,7 +621,7 @@ fun AutoridadMapaZonasScreen(
                             .height(48.dp)
                     ) {
                         Text(
-                            text = "Generar Orden de Inspección",
+                            text = stringResource(R.string.admin_map_generate_order),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -630,7 +631,7 @@ fun AutoridadMapaZonasScreen(
 
             // Indicadores por Categoría
             Text(
-                text = "Indicadores por Categoría",
+                text = stringResource(R.string.admin_map_indicators_cat),
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF111827)
@@ -725,7 +726,7 @@ private fun PuntoCalienteCard(
                         color = accentColor
                     ) {
                         Text(
-                            text = punto.prioridad,
+                            text = obtenerEtiquetaPrioridadCorta(punto.prioridad),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -748,7 +749,7 @@ private fun PuntoCalienteCard(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            Text("Reportes", fontSize = 11.sp, color = Color(0xFF6B7280))
+                            Text(stringResource(R.string.nav_reports), fontSize = 11.sp, color = Color(0xFF6B7280))
                             Text(
                                 text = punto.reportesCount.toString(),
                                 fontSize = 16.sp,
@@ -767,7 +768,7 @@ private fun PuntoCalienteCard(
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Column {
-                            Text("Tendencia", fontSize = 11.sp, color = Color(0xFF6B7280))
+                            Text(stringResource(R.string.admin_map_trend_col), fontSize = 11.sp, color = Color(0xFF6B7280))
                             Text(
                                 text = punto.tendenciaText,
                                 fontSize = 15.sp,

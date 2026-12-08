@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -71,7 +72,9 @@ fun InicioScreen(
     var busqueda by rememberSaveable { mutableStateOf("") }
     var reporteDetalle by remember { mutableStateOf<ReporteFirestore?>(null) }
 
-    val primerNombre = perfil.nombre.trim().split(" ").firstOrNull().orEmpty().ifBlank { "Usuario" }
+    val primerNombre = perfil.nombre.trim().split(" ").firstOrNull().orEmpty().ifBlank {
+        stringResource(R.string.user_default_name)
+    }
     val iniciales = perfil.nombre.trim()
         .split(" ")
         .filter { it.isNotBlank() }
@@ -108,7 +111,7 @@ fun InicioScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             EcoTopBar(
-                titulo = "EcoRescate",
+                titulo = stringResource(R.string.app_name),
                 inicialesUsuario = iniciales,
                 reportesCount = reportes.size,
                 onPerfilClick = { navegarTabPrincipal(navController, Rutas.PERFIL) }
@@ -122,11 +125,11 @@ fun InicioScreen(
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
-                    placeholder = { Text("Buscar reportes...", color = Color.Gray, fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.home_search_placeholder), color = Color.Gray, fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Buscar",
+                            contentDescription = stringResource(R.string.action_search),
                             tint = Color.Gray
                         )
                     },
@@ -152,16 +155,16 @@ fun InicioScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "¡Hola, $primerNombre!",
+                            text = stringResource(R.string.home_hello, primerNombre),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF111827)
                         )
                         Text(
                             text = if (perfil.barrio.isNotBlank()) {
-                                "Zona: ${perfil.barrio}"
+                                stringResource(R.string.home_zone, perfil.barrio)
                             } else {
-                                "Tu compromiso está transformando nuestra ciudad."
+                                stringResource(R.string.home_commitment)
                             },
                             fontSize = 13.sp,
                             color = Color.Gray
@@ -227,14 +230,14 @@ fun InicioScreen(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Unidos por un futuro verde",
+                                text = stringResource(R.string.home_banner_title),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF111827)
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Cada reporte verificado suma +50 EcoPuntos para subir de nivel.",
+                                text = stringResource(R.string.home_banner_desc),
                                 fontSize = 12.sp,
                                 color = Color.Gray,
                                 lineHeight = 16.sp
@@ -255,14 +258,14 @@ fun InicioScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "PROGRESO DE NIVEL",
+                            text = stringResource(R.string.home_level_progress),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF6B7280)
                         )
 
                         Text(
-                            text = perfil.nivel,
+                            text = stringResource(nivelResId(perfil.ecoPuntos)),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = EcoVerdeOscuro
@@ -285,7 +288,7 @@ fun InicioScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "TUS ECOPUNTOS",
+                                    text = stringResource(R.string.home_your_ecopoints),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFA7F3D0)
@@ -303,14 +306,14 @@ fun InicioScreen(
                                     )
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                                        contentDescription = "Crecimiento",
+                                        contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
 
                                 Text(
-                                    text = "$misReportesCount reporte(s) enviados por ti",
+                                    text = stringResource(R.string.home_your_reports_count, misReportesCount),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color(0xFFA7F3D0)
@@ -362,12 +365,12 @@ fun InicioScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Próximo nivel: %,d pts".format(proximoObjetivo),
+                            text = stringResource(R.string.home_next_level, "%,d".format(proximoObjetivo)),
                             fontSize = 11.sp,
                             color = Color.Gray
                         )
                         Text(
-                            text = "%,d pts restantes".format(puntosRestantes),
+                            text = stringResource(R.string.home_remaining_pts, "%,d".format(puntosRestantes)),
                             fontSize = 11.sp,
                             color = Color.Gray
                         )
@@ -377,7 +380,7 @@ fun InicioScreen(
                 // Acciones Rápidas
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "ACCIONES RÁPIDAS",
+                        text = stringResource(R.string.home_quick_actions),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF6B7280)
@@ -405,20 +408,20 @@ fun InicioScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Warning,
-                                        contentDescription = "Nuevo Reporte",
+                                        contentDescription = stringResource(R.string.home_new_report),
                                         tint = Color.White,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "Nuevo reporte",
+                                    text = stringResource(R.string.home_new_report),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF111827)
                                 )
                                 Text(
-                                    text = "Informa un problema",
+                                    text = stringResource(R.string.home_new_report_sub),
                                     fontSize = 11.sp,
                                     color = Color.Gray
                                 )
@@ -443,20 +446,20 @@ fun InicioScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.LocationOn,
-                                        contentDescription = "Mapa Local",
+                                        contentDescription = stringResource(R.string.home_local_map),
                                         tint = Color.White,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "Mapa local",
+                                    text = stringResource(R.string.home_local_map),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF111827)
                                 )
                                 Text(
-                                    text = "Ver zonas cercanas",
+                                    text = stringResource(R.string.home_local_map_sub),
                                     fontSize = 11.sp,
                                     color = Color.Gray
                                 )
@@ -473,7 +476,7 @@ fun InicioScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "SEGUIMIENTO RECIENTE",
+                            text = stringResource(R.string.home_recent_tracking),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF6B7280)
@@ -484,7 +487,7 @@ fun InicioScreen(
                             modifier = Modifier.clickable { navegarTabPrincipal(navController, Rutas.REPORTES) }
                         ) {
                             Text(
-                                text = "VER TODO",
+                                text = stringResource(R.string.home_see_all),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = EcoVerdeOscuro
@@ -520,9 +523,9 @@ fun InicioScreen(
                             } else if (reportesFiltrados.isEmpty()) {
                                 Text(
                                     text = if (busqueda.isBlank()) {
-                                        "No hay reportes registrados en Firebase aún. Crea el primero desde Nuevo reporte."
+                                        stringResource(R.string.home_empty_reports)
                                     } else {
-                                        "No se encontraron reportes para \"$busqueda\"."
+                                        stringResource(R.string.home_empty_search, busqueda)
                                     },
                                     fontSize = 13.sp,
                                     color = Color.Gray,
@@ -538,9 +541,9 @@ fun InicioScreen(
                                         colorIcono = colorIcono,
                                         fondoIcono = fondoIcono,
                                         titulo = rep.titulo,
-                                        tiempo = rep.fechaText,
+                                        tiempo = rep.fechaText.ifBlank { stringResource(R.string.recent_label) },
                                         subtextoMapa = rep.ubicacionTexto.take(22),
-                                        estadoTexto = rep.estado.uppercase(),
+                                        estadoTexto = obtenerEtiquetaEstado(rep.estado),
                                         estadoFondo = estadoFondo,
                                         estadoColorTexto = estadoColorTexto,
                                         onClick = { reporteDetalle = rep }
@@ -554,7 +557,7 @@ fun InicioScreen(
                 // Impacto Comunitario (Totales Reales de Firestore)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "IMPACTO COMUNITARIO",
+                        text = stringResource(R.string.home_community_impact),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF6B7280)
@@ -568,21 +571,21 @@ fun InicioScreen(
                             modifier = Modifier.weight(1f),
                             icono = Icons.Default.Autorenew,
                             numero = "%,d".format(totalReportesCount),
-                            etiqueta = "REPORTES"
+                            etiqueta = stringResource(R.string.home_stat_reports)
                         )
 
                         TarjeEstadistica(
                             modifier = Modifier.weight(1f),
                             icono = Icons.Default.Eco,
                             numero = "%,d".format(reportesResueltosCount),
-                            etiqueta = "RESUELTOS"
+                            etiqueta = stringResource(R.string.home_stat_resolved)
                         )
 
                         TarjeEstadistica(
                             modifier = Modifier.weight(1f),
                             icono = Icons.Default.Groups,
                             numero = "%,d".format(totalVoluntarios),
-                            etiqueta = "VOLUNTARIOS"
+                            etiqueta = stringResource(R.string.home_stat_volunteers)
                         )
                     }
                 }

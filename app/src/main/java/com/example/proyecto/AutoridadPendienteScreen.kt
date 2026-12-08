@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Schedule
@@ -69,6 +70,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -112,6 +114,8 @@ fun AutoridadPendienteScreen(
     var busqueda by rememberSaveable { mutableStateOf("") }
     var mostrarNotificaciones by remember { mutableStateOf(false) }
     var mostrarMenuUsuario by remember { mutableStateOf(false) }
+    var mostrarIdiomaDialog by remember { mutableStateOf(false) }
+    val idiomaActual = remember { LanguageManager.getSavedLanguage(context) }
 
     BackHandler(enabled = rutaActual != AdminScreenRoute.DASHBOARD) {
         rutaActual = when (rutaActual) {
@@ -145,7 +149,7 @@ fun AutoridadPendienteScreen(
         }
 
         AdminScreenRoute.DETALLE_PUNTO -> {
-            val punto = puntoSeleccionado ?: obtenerPuntosCalientesParaCategoria(categoriaEspacial, reportes).first()
+            val punto = puntoSeleccionado ?: obtenerPuntosCalientesParaCategoria(context, categoriaEspacial, reportes).first()
             val ordenesRel = remember(ordenes, punto) {
                 ordenes.filter {
                     (punto.reporteOriginal != null && it.reporteId == punto.reporteOriginal.id) ||
@@ -159,6 +163,7 @@ fun AutoridadPendienteScreen(
                 onVolver = { rutaActual = rutaAnteriorDetalle },
                 onCambiarEstado = { reporteId, nuevoEstado ->
                     appViewModel.actualizarEstadoReporte(
+                        context = context,
                         reporteId = reporteId,
                         nuevoEstado = nuevoEstado,
                         onError = { msg -> Toast.makeText(context, msg, Toast.LENGTH_SHORT).show() }
@@ -175,7 +180,7 @@ fun AutoridadPendienteScreen(
 
         AdminScreenRoute.ORDEN_INSPECCION -> {
             val puntosCategoria = remember(categoriaEspacial, reportes) {
-                obtenerPuntosCalientesParaCategoria(categoriaEspacial, reportes)
+                obtenerPuntosCalientesParaCategoria(context, categoriaEspacial, reportes)
             }
             AutoridadOrdenInspeccionScreen(
                 puntoInicial = puntoSeleccionado,
@@ -184,6 +189,7 @@ fun AutoridadPendienteScreen(
                 onVolver = { rutaActual = rutaAnteriorOrden },
                 onEmitirOrden = { folio, reporteId, reporteTitulo, categoria, ubicacionTexto, lat, lng, resp, fecha, hora, prio, acciones, obs, onOk, onErr ->
                     appViewModel.crearOrdenInspeccion(
+                        context = context,
                         folio = folio,
                         reporteId = reporteId,
                         reporteTitulo = reporteTitulo,
@@ -216,7 +222,7 @@ fun AutoridadPendienteScreen(
                 ordenes = ordenes,
                 onVolver = { rutaActual = AdminScreenRoute.DASHBOARD },
                 onSeleccionarReporte = { rep ->
-                    puntoSeleccionado = puntoCalienteDesdeReporte(rep)
+                    puntoSeleccionado = puntoCalienteDesdeReporte(context, rep)
                     rutaAnteriorDetalle = AdminScreenRoute.REPORTES_LISTA
                     rutaActual = AdminScreenRoute.DETALLE_PUNTO
                 }
@@ -244,30 +250,30 @@ fun AutoridadPendienteScreen(
             reportes.mapIndexed { idx, rep ->
                 AlertaTablaFila(
                     codigo = formatearCodigoReporte(rep, idx),
-                    categoria = etiquetaCortaCategoria(rep.categoria),
+                    categoria = etiquetaCortaCategoria(context, rep.categoria),
                     zona = rep.ubicacionTexto.ifBlank { "Aguascalientes" },
-                    punto = puntoCalienteDesdeReporte(rep)
+                    punto = puntoCalienteDesdeReporte(context, rep)
                 )
             }
         } else {
             listOf(
                 AlertaTablaFila(
                     codigo = "REP-9021",
-                    categoria = "Residuos Sólidos",
+                    categoria = context.getString(R.string.cat_short_waste),
                     zona = "Sector Norte",
-                    punto = obtenerPuntosCalientesParaCategoria(CategoriaEspacial.RESIDUOS, emptyList()).first()
+                    punto = obtenerPuntosCalientesParaCategoria(context, CategoriaEspacial.RESIDUOS, emptyList()).first()
                 ),
                 AlertaTablaFila(
                     codigo = "REP-9018",
-                    categoria = "Calidad del Agua",
+                    categoria = context.getString(R.string.cat_short_water),
                     zona = "Ribera Sur",
-                    punto = obtenerPuntosCalientesParaCategoria(CategoriaEspacial.AGUA, emptyList())[1]
+                    punto = obtenerPuntosCalientesParaCategoria(context, CategoriaEspacial.AGUA, emptyList())[1]
                 ),
                 AlertaTablaFila(
                     codigo = "REP-9015",
-                    categoria = "Contaminación Aire",
+                    categoria = context.getString(R.string.cat_short_air),
                     zona = "Centro",
-                    punto = obtenerPuntosCalientesParaCategoria(CategoriaEspacial.AIRE, emptyList())[1]
+                    punto = obtenerPuntosCalientesParaCategoria(context, CategoriaEspacial.AIRE, emptyList())[1]
                 )
             )
         }
@@ -302,7 +308,7 @@ fun AutoridadPendienteScreen(
                     Spacer(modifier = Modifier.width(36.dp))
 
                     Text(
-                        text = "Panel de Control Administrador",
+                        text = stringResource(R.string.admin_panel_title),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF111827),
@@ -360,12 +366,12 @@ fun AutoridadPendienteScreen(
                                     text = {
                                         Column {
                                             Text(
-                                                perfil.nombre.ifBlank { "Administrador" },
+                                                perfil.nombre.ifBlank { stringResource(R.string.admin_default_name) },
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp
                                             )
                                             Text(
-                                                perfil.correo.ifBlank { "Portal de Autoridades" },
+                                                perfil.correo.ifBlank { stringResource(R.string.auth_login_title) },
                                                 fontSize = 11.sp,
                                                 color = Color.Gray
                                             )
@@ -376,7 +382,7 @@ fun AutoridadPendienteScreen(
                                 HorizontalDivider()
                                 DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.Outlined.Map, contentDescription = null, tint = AdminVerde) },
-                                    text = { Text("Análisis Espacial") },
+                                    text = { Text(stringResource(R.string.admin_menu_spatial)) },
                                     onClick = {
                                         mostrarMenuUsuario = false
                                         rutaActual = AdminScreenRoute.MAPA_ZONAS
@@ -384,7 +390,7 @@ fun AutoridadPendienteScreen(
                                 )
                                 DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Assignment, contentDescription = null, tint = AdminVerde) },
-                                    text = { Text("Órdenes Emitidas (${ordenes.size})") },
+                                    text = { Text(stringResource(R.string.admin_menu_orders, ordenes.size)) },
                                     onClick = {
                                         mostrarMenuUsuario = false
                                         reportesListaTab = 1
@@ -392,8 +398,16 @@ fun AutoridadPendienteScreen(
                                     }
                                 )
                                 DropdownMenuItem(
+                                    leadingIcon = { Icon(Icons.Outlined.Language, contentDescription = null, tint = AdminVerde) },
+                                    text = { Text(stringResource(R.string.admin_menu_language, idiomaActual.nativeLabel)) },
+                                    onClick = {
+                                        mostrarMenuUsuario = false
+                                        mostrarIdiomaDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = AdminRojo) },
-                                    text = { Text("Cerrar sesión", color = AdminRojo) },
+                                    text = { Text(stringResource(R.string.action_logout), color = AdminRojo) },
                                     onClick = {
                                         mostrarMenuUsuario = false
                                         appViewModel.cerrarSesion()
@@ -422,7 +436,7 @@ fun AutoridadPendienteScreen(
                 onValueChange = { busqueda = it },
                 placeholder = {
                     Text(
-                        text = "Buscar reportes...",
+                        text = stringResource(R.string.home_search_placeholder),
                         color = Color(0xFF6B7280),
                         fontSize = 14.sp
                     )
@@ -460,7 +474,7 @@ fun AutoridadPendienteScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "¡Bienvenido de nuevo,\nAdministrador!",
+                        text = stringResource(R.string.admin_welcome_title),
                         fontFamily = FontFamily.Serif,
                         fontSize = 27.sp,
                         fontWeight = FontWeight.Bold,
@@ -468,13 +482,16 @@ fun AutoridadPendienteScreen(
                         lineHeight = 33.sp
                     )
 
+                    val welcomePrefix = stringResource(R.string.admin_welcome_prefix)
+                    val welcomeCritical = stringResource(R.string.admin_welcome_critical, criticosMostrar)
+                    val welcomeSuffix = stringResource(R.string.admin_welcome_suffix)
                     Text(
                         text = buildAnnotatedString {
-                            append("Monitorea el estado ambiental de la ciudad en tiempo real. Tienes ")
+                            append(welcomePrefix)
                             withStyle(SpanStyle(color = AdminRojo, fontWeight = FontWeight.Bold)) {
-                                append("$criticosMostrar reportes críticos")
+                                append(welcomeCritical)
                             }
-                            append(" que requieren atención inmediata hoy.")
+                            append(welcomeSuffix)
                         },
                         fontSize = 14.sp,
                         color = Color(0xFF4B5563),
@@ -499,20 +516,21 @@ fun AutoridadPendienteScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "Ver Reportes",
+                                text = stringResource(R.string.admin_btn_view_reports),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1
                             )
                         }
 
+                        val pdfErrorMsg = stringResource(R.string.admin_pdf_error)
                         OutlinedButton(
                             onClick = {
                                 exportarResumenAdminPdf(context, reportes, ordenes)
                                     .onFailure { err ->
                                         Toast.makeText(
                                             context,
-                                            err.localizedMessage ?: "No se pudo generar el PDF",
+                                            err.localizedMessage ?: pdfErrorMsg,
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -527,7 +545,7 @@ fun AutoridadPendienteScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "Descargar PDF",
+                                text = stringResource(R.string.admin_btn_download_pdf),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
@@ -562,7 +580,7 @@ fun AutoridadPendienteScreen(
 
             // 4 Tarjetas KPI apiladas verticalmente (estilo exacto del diseño)
             AdminKpiCard(
-                titulo = "REPORTES TOTALES",
+                titulo = stringResource(R.string.admin_kpi_total),
                 valor = formatearEntero(reportes.size),
                 tendencia = "+12%",
                 esPositiva = true,
@@ -574,7 +592,7 @@ fun AutoridadPendienteScreen(
             )
 
             AdminKpiCard(
-                titulo = "CRÍTICOS PENDIENTES",
+                titulo = stringResource(R.string.admin_kpi_critical),
                 valor = pendientes.toString(),
                 tendencia = "-5%",
                 esPositiva = false,
@@ -586,7 +604,7 @@ fun AutoridadPendienteScreen(
             )
 
             AdminKpiCard(
-                titulo = "RESUELTOS (MES)",
+                titulo = stringResource(R.string.admin_kpi_resolved),
                 valor = resueltos.toString(),
                 tendencia = "+8%",
                 esPositiva = true,
@@ -598,7 +616,7 @@ fun AutoridadPendienteScreen(
             )
 
             AdminKpiCard(
-                titulo = "TIEMPO DE RESPUESTA",
+                titulo = stringResource(R.string.admin_kpi_response),
                 valor = "4.2h",
                 tendencia = "-15%",
                 esPositiva = false,
@@ -632,14 +650,14 @@ fun AutoridadPendienteScreen(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "Alertas Recientes",
+                            text = stringResource(R.string.admin_recent_alerts),
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF111827)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Últimos reportes ingresados al sistema",
+                            text = stringResource(R.string.admin_recent_alerts_sub),
                             fontSize = 12.sp,
                             color = Color(0xFF6B7280)
                         )
@@ -653,21 +671,21 @@ fun AutoridadPendienteScreen(
                             .padding(horizontal = 18.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            text = "ID",
+                            text = stringResource(R.string.admin_table_id),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF6B7280),
                             modifier = Modifier.weight(0.95f)
                         )
                         Text(
-                            text = "CATEGORÍA",
+                            text = stringResource(R.string.admin_table_cat),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF6B7280),
                             modifier = Modifier.weight(1.35f)
                         )
                         Text(
-                            text = "ZONA",
+                            text = stringResource(R.string.admin_table_zone),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF6B7280),
@@ -677,7 +695,7 @@ fun AutoridadPendienteScreen(
 
                     if (filasAlertas.isEmpty()) {
                         Text(
-                            text = "No se encontraron alertas con esa búsqueda.",
+                            text = stringResource(R.string.admin_alerts_empty),
                             fontSize = 13.sp,
                             color = Color(0xFF6B7280),
                             modifier = Modifier.padding(18.dp)
@@ -746,13 +764,13 @@ fun AutoridadPendienteScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Mapa de Zonas Críticas",
+                        text = stringResource(R.string.admin_critical_map_title),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
                     )
                     Text(
-                        text = "Análisis geoespacial en tiempo real",
+                        text = stringResource(R.string.admin_critical_map_sub),
                         fontSize = 13.sp,
                         color = Color(0xFFC7DFF0)
                     )
@@ -760,7 +778,7 @@ fun AutoridadPendienteScreen(
                     Spacer(modifier = Modifier.height(22.dp))
 
                     Text(
-                        text = "Identifica patrones geográficos y optimiza el despliegue de cuadrillas de limpieza.",
+                        text = stringResource(R.string.admin_critical_map_desc),
                         fontSize = 14.sp,
                         color = Color.White,
                         lineHeight = 21.sp
@@ -780,7 +798,7 @@ fun AutoridadPendienteScreen(
                             .height(48.dp)
                     ) {
                         Text(
-                            text = "Abrir Mapa",
+                            text = stringResource(R.string.admin_open_map),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -795,11 +813,11 @@ fun AutoridadPendienteScreen(
     if (mostrarNotificaciones) {
         AlertDialog(
             onDismissRequest = { mostrarNotificaciones = false },
-            title = { Text("Alertas Críticas del Día", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.admin_notif_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Hay $criticosMostrar reportes pendientes de atención y ${ordenes.size} órdenes de inspección emitidas.",
+                        text = stringResource(R.string.admin_notif_body, criticosMostrar, ordenes.size),
                         fontSize = 13.sp,
                         color = Color(0xFF374151)
                     )
@@ -831,12 +849,50 @@ fun AutoridadPendienteScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AdminVerde)
                 ) {
-                    Text("Ir a Mapa Zonas")
+                    Text(stringResource(R.string.admin_notif_go_map))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { mostrarNotificaciones = false }) {
-                    Text("Cerrar", color = AdminVerde)
+                    Text(stringResource(R.string.action_close), color = AdminVerde)
+                }
+            }
+        )
+    }
+
+    if (mostrarIdiomaDialog) {
+        AlertDialog(
+            onDismissRequest = { mostrarIdiomaDialog = false },
+            title = { Text(stringResource(R.string.admin_language_dialog_title), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppLanguage.entries.forEach { lang ->
+                        val selected = lang == idiomaActual
+                        Surface(
+                            onClick = {
+                                mostrarIdiomaDialog = false
+                                LanguageManager.applyLanguageAndRecreate(context, lang)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) AdminVerde else Color(0xFFF9FAFB),
+                            border = BorderStroke(1.dp, if (selected) AdminVerde else Color(0xFFE5E7EB)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = lang.nativeLabel,
+                                fontSize = 14.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) Color.White else Color(0xFF111827),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { mostrarIdiomaDialog = false }) {
+                    Text(stringResource(R.string.action_cancel), color = AdminVerde)
                 }
             }
         )

@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -44,6 +46,7 @@ private val VerdeOscuro = Color(0xFF0B3D2E)
 
 @Composable
 fun RegistroScreen(navController: NavController) {
+    val context = LocalContext.current
     val auth = FirebaseAuth.getInstance()
     val db = FirebaseFirestore.getInstance()
 
@@ -65,10 +68,10 @@ fun RegistroScreen(navController: NavController) {
         verticalArrangement = Arrangement.Center
     ) {
         TextButton(onClick = { navController.popBackStack() }) {
-            Text("← Regresar", color = VerdeOscuro)
+            Text(stringResource(R.string.action_go_back), color = VerdeOscuro)
         }
 
-        Text("Crea tu cuenta", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.reg_title), fontSize = 28.sp, fontWeight = FontWeight.Bold)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -77,7 +80,7 @@ fun RegistroScreen(navController: NavController) {
         OutlinedTextField(
             value = nombre,
             onValueChange = { nombre = it },
-            label = { Text("Nombre completo") },
+            label = { Text(stringResource(R.string.reg_full_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -87,7 +90,7 @@ fun RegistroScreen(navController: NavController) {
         OutlinedTextField(
             value = correo,
             onValueChange = { correo = it },
-            label = { Text("Correo electrónico") },
+            label = { Text(stringResource(R.string.login_email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth()
@@ -98,7 +101,7 @@ fun RegistroScreen(navController: NavController) {
         OutlinedTextField(
             value = telefono,
             onValueChange = { telefono = it },
-            label = { Text("Teléfono (opcional)") },
+            label = { Text(stringResource(R.string.reg_phone_optional)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             modifier = Modifier.fillMaxWidth()
@@ -109,13 +112,16 @@ fun RegistroScreen(navController: NavController) {
         OutlinedTextField(
             value = contrasena,
             onValueChange = { contrasena = it },
-            label = { Text("Contraseña (mínimo 8 caracteres)") },
+            label = { Text(stringResource(R.string.reg_password_min)) },
             singleLine = true,
             visualTransformation = if (verContrasena) VisualTransformation.None
             else PasswordVisualTransformation(),
             trailingIcon = {
                 TextButton(onClick = { verContrasena = !verContrasena }) {
-                    Text(if (verContrasena) "Ocultar" else "Mostrar", color = VerdeOscuro)
+                    Text(
+                        if (verContrasena) stringResource(R.string.login_hide) else stringResource(R.string.login_show),
+                        color = VerdeOscuro
+                    )
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -126,7 +132,7 @@ fun RegistroScreen(navController: NavController) {
         OutlinedTextField(
             value = barrio,
             onValueChange = { barrio = it },
-            label = { Text("Barrio de residencia") },
+            label = { Text(stringResource(R.string.reg_neighborhood)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -140,13 +146,13 @@ fun RegistroScreen(navController: NavController) {
                 colors = CheckboxDefaults.colors(checkedColor = VerdeOscuro)
             )
             Text(
-                "Acepto los Términos y Condiciones y la Política de Privacidad",
+                stringResource(R.string.reg_accept_terms),
                 fontSize = 13.sp
             )
         }
 
         TextButton(onClick = { navController.navigate(Rutas.TERMINOS) }) {
-            Text("Leer Términos y Condiciones", color = VerdeOscuro, fontSize = 13.sp)
+            Text(stringResource(R.string.reg_read_terms), color = VerdeOscuro, fontSize = 13.sp)
         }
 
         if (error != null) {
@@ -160,11 +166,11 @@ fun RegistroScreen(navController: NavController) {
             onClick = {
                 when {
                     nombre.isBlank() || correo.isBlank() || contrasena.isBlank() ->
-                        error = "Llena nombre, correo y contraseña"
+                        error = context.getString(R.string.reg_err_required)
                     contrasena.length < 8 ->
-                        error = "La contraseña debe tener mínimo 8 caracteres"
+                        error = context.getString(R.string.reg_err_pwd_len)
                     !aceptaTerminos ->
-                        error = "Debes aceptar los términos y condiciones"
+                        error = context.getString(R.string.reg_err_terms)
                     else -> {
                         cargando = true
                         error = null
@@ -198,14 +204,14 @@ fun RegistroScreen(navController: NavController) {
                                         .addOnFailureListener {
                                             auth.signOut()
                                             cargando = false
-                                            error = "La cuenta se creó, pero no se pudo guardar tu perfil. Intenta iniciar sesión más tarde."
+                                            error = context.getString(R.string.reg_err_profile_save)
                                         }
                                 } else {
                                     cargando = false
                                     error = if (tarea.exception is FirebaseAuthUserCollisionException) {
-                                        "Ese correo ya está registrado"
+                                        context.getString(R.string.reg_err_email_exists)
                                     } else {
-                                        "No se pudo crear la cuenta. Revisa tus datos e intenta de nuevo"
+                                        context.getString(R.string.reg_err_generic)
                                     }
                                 }
                             }
@@ -221,7 +227,7 @@ fun RegistroScreen(navController: NavController) {
             if (cargando) {
                 CircularProgressIndicator(color = Color.White, modifier = Modifier.height(24.dp))
             } else {
-                Text("COMPLETAR REGISTRO")
+                Text(stringResource(R.string.reg_submit))
             }
         }
 
@@ -229,7 +235,7 @@ fun RegistroScreen(navController: NavController) {
             onClick = { navController.navigate(Rutas.LOGIN) },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("¿Ya tienes una cuenta? Inicia sesión", color = VerdeOscuro)
+            Text(stringResource(R.string.reg_has_account), color = VerdeOscuro)
         }
     }
 }
