@@ -85,6 +85,7 @@ fun etiquetaCortaCategoria(context: Context, categoria: String): String {
         "residuos" -> context.getString(R.string.cat_short_waste)
         "deforestacion" -> context.getString(R.string.cat_short_deforestation)
         "ruido" -> context.getString(R.string.cat_short_noise)
+        "otro" -> context.getString(R.string.cat_short_other)
         else -> categoria.replaceFirstChar { it.uppercase() }.ifBlank { context.getString(R.string.cat_other) }
     }
 }
@@ -113,7 +114,7 @@ fun obtenerPuntosCalientesParaCategoria(
             }
             PuntoCalienteItem(
                 id = primero.id,
-                titulo = primero.titulo.ifBlank { zona },
+                titulo = if (primero.titulo.isNotBlank()) obtenerTituloReporteLocalizadoContext(context, primero.titulo, primero.categoria) else zona,
                 categoriaEspacial = categoria,
                 categoriaEtiqueta = context.getString(categoria.etiquetaMapaRes),
                 prioridad = prioridad,
@@ -140,6 +141,19 @@ fun obtenerPuntosCalientesParaCategoria(
     }
 }
 
+fun obtenerTituloReporteLocalizadoContext(context: Context, titulo: String, categoria: String = ""): String {
+    val t = titulo.trim().lowercase()
+    return when {
+        t.contains("fuga de agua") || t.contains("water leak") || t.contains("漏水") -> context.getString(R.string.report_title_water_leak)
+        t.contains("acumulación de residuos") || t.contains("acumulacion de residuos") || t.contains("waste accumulation") || t.contains("ゴミ") -> context.getString(R.string.report_title_waste_accumulation)
+        t.contains("poda de árboles") || t.contains("poda de arboles") || t.contains("tree pruning") || t.contains("剪定") -> context.getString(R.string.report_title_tree_pruning)
+        t.contains("reporte ciudadano") || t.contains("citizen report") || t.contains("市民報告") -> context.getString(R.string.report_title_citizen_report)
+        t.contains("reporte ambiental") || t.contains("environmental report") || t.contains("環境報告") -> context.getString(R.string.report_title_env_report)
+        t.contains("inspección ambiental") || t.contains("inspeccion ambiental") || t.contains("environmental inspection") || t.contains("環境調査") -> context.getString(R.string.vm_default_inspection_title)
+        else -> if (t.isNotBlank()) titulo else context.getString(R.string.cat_other)
+    }
+}
+
 fun puntoCalienteDesdeReporte(context: Context, reporte: ReporteFirestore): PuntoCalienteItem {
     val cat = categoriaEspacialDeReporte(reporte.categoria)
     val prioridad = when {
@@ -149,7 +163,7 @@ fun puntoCalienteDesdeReporte(context: Context, reporte: ReporteFirestore): Punt
     }
     return PuntoCalienteItem(
         id = reporte.id,
-        titulo = reporte.titulo,
+        titulo = obtenerTituloReporteLocalizadoContext(context, reporte.titulo, reporte.categoria),
         categoriaEspacial = cat,
         categoriaEtiqueta = context.getString(cat.etiquetaMapaRes),
         prioridad = prioridad,

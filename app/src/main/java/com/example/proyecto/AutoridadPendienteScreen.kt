@@ -244,7 +244,7 @@ fun AutoridadPendienteScreen(
         .joinToString("") { it.first().uppercase() }
         .ifBlank { "AD" }
 
-    val filasAlertas = remember(reportes, busqueda) {
+    val filasAlertas = remember(reportes, busqueda, idiomaActual) {
         val q = busqueda.trim().lowercase()
         val base = if (reportes.isNotEmpty()) {
             reportes.mapIndexed { idx, rep ->

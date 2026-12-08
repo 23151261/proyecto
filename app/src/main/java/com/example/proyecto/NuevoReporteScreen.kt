@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Park
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -116,6 +117,15 @@ fun NuevoReporteScreen(
             icono = Icons.Default.Air,
             colorIcono = Color(0xFF4B5563),
             fondoIlustracion = Color(0xFFF3F4F6)
+        ),
+        CategoriaReporte(
+            id = "otro",
+            titulo = stringResource(R.string.cat_other_option),
+            descripcion = stringResource(R.string.cat_other_desc),
+            etiqueta = stringResource(R.string.cat_other_tag),
+            icono = Icons.Default.Warning,
+            colorIcono = Color(0xFF7C3AED),
+            fondoIlustracion = Color(0xFFF3E8FF)
         )
     )
 

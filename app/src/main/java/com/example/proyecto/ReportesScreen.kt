@@ -228,7 +228,7 @@ fun ReportesScreen(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = rep.titulo,
+                                        text = obtenerTituloReporteLocalizado(rep.titulo, rep.categoria),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF111827)

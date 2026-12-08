@@ -480,7 +480,7 @@ fun PerfilScreen(
                                             Spacer(modifier = Modifier.width(10.dp))
                                             Column {
                                                 Text(
-                                                    text = rep.titulo,
+                                                    text = obtenerTituloReporteLocalizado(rep.titulo, rep.categoria),
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     color = Color(0xFF111827)

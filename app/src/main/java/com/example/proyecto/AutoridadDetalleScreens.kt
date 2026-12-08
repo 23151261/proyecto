@@ -566,7 +566,10 @@ fun AutoridadDetallePuntoScreen(
                                         )
                                     }
                                     Text(
-                                        text = stringResource(R.string.admin_order_responsible, ord.responsable),
+                                        text = stringResource(
+                                            R.string.admin_order_responsible,
+                                            obtenerResponsableLocalizado(ord.responsable)
+                                        ),
                                         fontSize = 12.sp,
                                         color = Color(0xFF1F2937)
                                     )
@@ -1432,7 +1435,7 @@ fun AutoridadReportesListaScreen(
                                             )
                                         }
                                         Text(
-                                            text = rep.titulo,
+                                            text = obtenerTituloReporteLocalizado(rep.titulo, rep.categoria),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color(0xFF111827)
@@ -1525,13 +1528,16 @@ fun AutoridadReportesListaScreen(
                                         }
                                     }
                                     Text(
-                                        text = ord.reporteTitulo,
+                                        text = obtenerTituloReporteLocalizado(ord.reporteTitulo, ord.categoria),
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF111827)
                                     )
                                     Text(
-                                        text = stringResource(R.string.admin_order_responsible, ord.responsable),
+                                        text = stringResource(
+                                            R.string.admin_order_responsible,
+                                            obtenerResponsableLocalizado(ord.responsable)
+                                        ),
                                         fontSize = 12.sp,
                                         color = Color(0xFF374151)
                                     )
@@ -1541,8 +1547,9 @@ fun AutoridadReportesListaScreen(
                                         color = Color(0xFF6B7280)
                                     )
                                     if (ord.acciones.isNotEmpty()) {
+                                        val accionesLocalizadas = ord.acciones.map { obtenerAccionLocalizada(it) }
                                         Text(
-                                            text = stringResource(R.string.admin_order_protocol, ord.acciones.joinToString(", ")),
+                                            text = stringResource(R.string.admin_order_protocol, accionesLocalizadas.joinToString(", ")),
                                             fontSize = 11.sp,
                                             color = DetalleVerde
                                         )

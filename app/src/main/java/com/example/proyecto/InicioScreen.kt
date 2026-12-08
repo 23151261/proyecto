@@ -540,7 +540,7 @@ fun InicioScreen(
                                         icono = icono,
                                         colorIcono = colorIcono,
                                         fondoIcono = fondoIcono,
-                                        titulo = rep.titulo,
+                                        titulo = obtenerTituloReporteLocalizado(rep.titulo, rep.categoria),
                                         tiempo = rep.fechaText.ifBlank { stringResource(R.string.recent_label) },
                                         subtextoMapa = rep.ubicacionTexto.take(22),
                                         estadoTexto = obtenerEtiquetaEstado(rep.estado),

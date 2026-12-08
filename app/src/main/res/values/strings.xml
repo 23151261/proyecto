@@ -2,6 +2,12 @@
 <resources>
     <string name="app_name">EcoRescate</string>
 
+    <string name="report_title_water_leak">Fuga de agua en Av. Principal</string>
+    <string name="report_title_waste_accumulation">Acumulación de residuos</string>
+    <string name="report_title_tree_pruning">Poda de árboles necesaria</string>
+    <string name="report_title_citizen_report">Reporte Ciudadano</string>
+    <string name="report_title_env_report">Reporte Ambiental</string>
+
     <!-- Común / Navegación / Estados -->
     <string name="nav_home">Inicio</string>
     <string name="nav_map">Mapa</string>
@@ -54,12 +60,14 @@
     <string name="cat_deforestation">Deforestación y tala</string>
     <string name="cat_air">Calidad del aire</string>
     <string name="cat_other">Incidente ambiental</string>
+    <string name="cat_other_option">Otro</string>
 
     <string name="cat_short_water">Calidad del Agua</string>
     <string name="cat_short_air">Contaminación Aire</string>
     <string name="cat_short_waste">Residuos Sólidos</string>
     <string name="cat_short_deforestation">Tala y Deforestación</string>
     <string name="cat_short_noise">Contaminación Acústica</string>
+    <string name="cat_short_other">Otro</string>
 
     <!-- TopBar / Detalle Reporte -->
     <string name="notif_title">Actividad Reciente</string>
@@ -232,7 +240,7 @@
     <string name="new_report_main_categories">CATEGORÍAS PRINCIPALES</string>
     <string name="new_report_help">Ayuda</string>
     <string name="new_report_help_title">¿Cómo elegir una categoría?</string>
-    <string name="new_report_help_body">• Residuos: basura acumulada, escombro o desechos tóxicos.\n• Agua: fugas, aguas negras o contaminación de arroyos.\n• Deforestación: tala no autorizada o poda urgente.\n• Aire: quema de residuos, humo industrial u olores.</string>
+    <string name="new_report_help_body">• Residuos: basura acumulada, escombro o desechos tóxicos.\n• Agua: fugas, aguas negras o contaminación de arroyos.\n• Deforestación: tala no autorizada o poda urgente.\n• Aire: quema de residuos, humo industrial u olores.\n• Otro: ruido excesivo, fauna en riesgo u otros incidentes no listados.</string>
 
     <string name="cat_waste_desc">Basurales a cielo abierto, falta de recolección o residuos peligrosos.</string>
     <string name="cat_waste_tag">Frecuente</string>
@@ -242,6 +250,8 @@
     <string name="cat_deforestation_tag">Urgente</string>
     <string name="cat_air_desc">Emisiones de humo industriales, quema de basura o olores fuertes.</string>
     <string name="cat_air_tag">Observación</string>
+    <string name="cat_other_desc">Ruido excesivo, fauna en riesgo u otro problema ambiental no listado.</string>
+    <string name="cat_other_tag">General</string>
 
     <!-- Evidencia Reporte -->
     <string name="evidence_title">Evidencia del Reporte</string>

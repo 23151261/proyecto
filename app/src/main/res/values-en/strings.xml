@@ -2,6 +2,12 @@
 <resources>
     <string name="app_name">EcoRescate</string>
 
+    <string name="report_title_water_leak">Water leak on Main Ave</string>
+    <string name="report_title_waste_accumulation">Waste accumulation</string>
+    <string name="report_title_tree_pruning">Tree pruning needed</string>
+    <string name="report_title_citizen_report">Citizen Report</string>
+    <string name="report_title_env_report">Environmental Report</string>
+
     <!-- Common / Navigation / Status -->
     <string name="nav_home">Home</string>
     <string name="nav_map">Map</string>
@@ -54,12 +60,14 @@
     <string name="cat_deforestation">Deforestation and logging</string>
     <string name="cat_air">Air quality</string>
     <string name="cat_other">Environmental incident</string>
+    <string name="cat_other_option">Other</string>
 
     <string name="cat_short_water">Water Quality</string>
     <string name="cat_short_air">Air Pollution</string>
     <string name="cat_short_waste">Solid Waste</string>
     <string name="cat_short_deforestation">Logging &amp; Deforestation</string>
     <string name="cat_short_noise">Noise Pollution</string>
+    <string name="cat_short_other">Other</string>
 
     <!-- TopBar / Report Detail -->
     <string name="notif_title">Recent Activity</string>
@@ -232,7 +240,7 @@
     <string name="new_report_main_categories">MAIN CATEGORIES</string>
     <string name="new_report_help">Help</string>
     <string name="new_report_help_title">How to choose a category?</string>
-    <string name="new_report_help_body">• Waste: accumulated trash, debris, or hazardous waste.\n• Water: leaks, sewage, or stream contamination.\n• Deforestation: unauthorized logging or urgent tree care.\n• Air: trash burning, industrial smoke, or strong odors.</string>
+    <string name="new_report_help_body">• Waste: accumulated trash, debris, or hazardous waste.\n• Water: leaks, sewage, or stream contamination.\n• Deforestation: unauthorized logging or urgent tree care.\n• Air: trash burning, industrial smoke, or strong odors.\n• Other: excessive noise, wildlife at risk, or other unlisted issues.</string>
 
     <string name="cat_waste_desc">Illegal open dumps, lack of waste collection, or hazardous waste.</string>
     <string name="cat_waste_tag">Frequent</string>
@@ -242,6 +250,8 @@
     <string name="cat_deforestation_tag">Urgent</string>
     <string name="cat_air_desc">Industrial smoke emissions, trash burning, or strong odors.</string>
     <string name="cat_air_tag">Observation</string>
+    <string name="cat_other_desc">Excessive noise, wildlife at risk, or another unlisted environmental issue.</string>
+    <string name="cat_other_tag">General</string>
 
     <!-- Report Evidence -->
     <string name="evidence_title">Report Evidence</string>
